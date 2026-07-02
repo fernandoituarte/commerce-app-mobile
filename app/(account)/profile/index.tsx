@@ -86,6 +86,11 @@ export default function ProfileScreen() {
           label={t("account.theme.title")}
           onPress={() => router.push("/(account)/theme")}
         />
+        <SettingsRow
+          icon="globe-outline"
+          label={t("account.language.title")}
+          onPress={() => router.push("/(account)/language")}
+        />
       </SettingsGroup>
 
       {/* Subscription */}

@@ -882,6 +882,19 @@
         "dark": "Sempre usar tema escuro"
       }
     },
+    "language": {
+      "title": "Idioma",
+      "description": "Escolha o idioma usado no aplicativo.",
+      "subtitles": {
+        "en": "Inglês — EUA e uso global",
+        "es": "Espanhol — América Latina e Espanha",
+        "pt": "Português — Brasil e Portugal",
+        "fr": "Francês — França e regiões francófonas"
+      },
+      "preview": "Prévia",
+      "previewSample": "A raposa marrom ágil",
+      "previewBody": "Selecione um idioma para aplicá-lo em todo o aplicativo."
+    },
     "subscription": {
       "current": "Plano atual",
       "history": "Histórico de cobrança",

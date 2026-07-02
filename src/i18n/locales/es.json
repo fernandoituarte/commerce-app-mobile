@@ -882,6 +882,19 @@
         "dark": "Usar siempre tema oscuro"
       }
     },
+    "language": {
+      "title": "Idioma",
+      "description": "Elige el idioma de la aplicación.",
+      "subtitles": {
+        "en": "Inglés — EE.UU. y uso global",
+        "es": "Español — América Latina y España",
+        "pt": "Portugués — Brasil y Portugal",
+        "fr": "Francés — Francia y países francófonos"
+      },
+      "preview": "Vista previa",
+      "previewSample": "El rápido zorro marrón",
+      "previewBody": "Selecciona un idioma para aplicarlo en toda la aplicación."
+    },
     "subscription": {
       "current": "Plan actual",
       "history": "Historial de facturación",

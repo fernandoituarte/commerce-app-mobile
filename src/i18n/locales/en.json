@@ -882,6 +882,19 @@
         "dark": "Always use a dark theme"
       }
     },
+    "language": {
+      "title": "Language",
+      "description": "Choose the language used throughout the app.",
+      "subtitles": {
+        "en": "English — United States & global",
+        "es": "Spanish — Latin America & Spain",
+        "pt": "Portuguese — Brazil & Portugal",
+        "fr": "French — France & francophone regions"
+      },
+      "preview": "Preview",
+      "previewSample": "The quick brown fox",
+      "previewBody": "Select a language above to apply it across the whole app."
+    },
     "subscription": {
       "current": "Current plan",
       "history": "Billing history",

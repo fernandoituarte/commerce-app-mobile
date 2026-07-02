@@ -895,6 +895,19 @@
         "dark": "Toujours utiliser le thème sombre"
       }
     },
+    "language": {
+      "title": "Langue",
+      "description": "Choisissez la langue de l'application.",
+      "subtitles": {
+        "en": "Anglais — États-Unis et usage mondial",
+        "es": "Espagnol — Amérique latine et Espagne",
+        "pt": "Portugais — Brésil et Portugal",
+        "fr": "Français — France et régions francophones"
+      },
+      "preview": "Aperçu",
+      "previewSample": "Voici un exemple de texte",
+      "previewBody": "Sélectionnez une langue pour l'appliquer dans toute l'application."
+    },
     "subscription": {
       "current": "Abonnement actuel",
       "history": "Historique de facturation",
