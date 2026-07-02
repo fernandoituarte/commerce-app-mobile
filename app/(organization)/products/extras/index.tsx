@@ -52,7 +52,6 @@ function formatPrice(price: number): string {
 export default function ExtrasScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const queryClient = useQueryClient();
   const { canWrite } = useSubscriptionAccess();
 
   const [query, setQuery] = useState("");
@@ -233,7 +232,7 @@ const setField =
                 pressed && canWrite && { opacity: 0.75 },
               ]}
             >
-              {/* Icon */}
+              {/* Icon
               <View
                 style={[
                   styles.icon,
@@ -245,7 +244,7 @@ const setField =
                   size={18}
                   color={theme.primary}
                 />
-              </View>
+              </View> */}
 
               {/* Info */}
               <View style={styles.rowBody}>

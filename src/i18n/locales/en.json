@@ -11,7 +11,7 @@
     },
     "orders": {
       "title": "Orders",
-      "newOrder": "New",
+      "newOrder": "New order",
       "empty": "No active orders",
       "error": "Could not load orders",
       "retry": "Retry",

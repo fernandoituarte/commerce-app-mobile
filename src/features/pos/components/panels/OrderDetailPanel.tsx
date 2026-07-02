@@ -13,6 +13,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useOrderDetails,
   useUpdateOrder,
@@ -52,15 +53,28 @@ interface EditSheetProps {
   isPending: boolean;
 }
 
-function ItemEditSheet({ item, onClose, onConfirm, isPending }: EditSheetProps) {
-  const { data: product, isLoading, isError } = useGetProductById(item.productId ?? "");
+function ItemEditSheet({
+  item,
+  onClose,
+  onConfirm,
+  isPending,
+}: EditSheetProps) {
+  const {
+    data: product,
+    isLoading,
+    isError,
+  } = useGetProductById(item.productId ?? "");
 
   if (__DEV__) {
     console.log(
-      "[POS-sheet] ItemEditSheet — productId:", item.productId,
-      "| isLoading:", isLoading,
-      "| isError:", isError,
-      "| product:", product?.name ?? "none",
+      "[POS-sheet] ItemEditSheet — productId:",
+      item.productId,
+      "| isLoading:",
+      isLoading,
+      "| isError:",
+      isError,
+      "| product:",
+      product?.name ?? "none",
     );
   }
 
@@ -86,7 +100,9 @@ function ItemEditSheet({ item, onClose, onConfirm, isPending }: EditSheetProps) 
 
   if (!item.productId) {
     if (__DEV__)
-      console.warn("[POS-sheet] productId is missing on OrderItem — backend mapOrderResponse must include it.");
+      console.warn(
+        "[POS-sheet] productId is missing on OrderItem — backend mapOrderResponse must include it.",
+      );
     return null;
   }
 
@@ -109,10 +125,13 @@ function ItemEditSheet({ item, onClose, onConfirm, isPending }: EditSheetProps) 
 
 // ─── SwipeableItemRow ────────────────────────────────────────────────────────
 
-const ITEM_STATUS_COLORS: Record<OrderItemStatus, { bg: string; text: string }> = {
-  [OrderItemStatus.NEW]:              { bg: "#e5e7eb", text: "#6b7280" },
+const ITEM_STATUS_COLORS: Record<
+  OrderItemStatus,
+  { bg: string; text: string }
+> = {
+  [OrderItemStatus.NEW]: { bg: "#e5e7eb", text: "#6b7280" },
   [OrderItemStatus.SENT_TO_KITCHEN]: { bg: "#fef3c7", text: "#b45309" },
-  [OrderItemStatus.PREPARED]:        { bg: "#d1fae5", text: "#065f46" },
+  [OrderItemStatus.PREPARED]: { bg: "#d1fae5", text: "#065f46" },
 };
 
 interface RowProps {
@@ -124,7 +143,14 @@ interface RowProps {
   onDelete: () => void;
 }
 
-function SwipeableItemRow({ item, canWrite, canEditItems, isPending, onEditItem, onDelete }: RowProps) {
+function SwipeableItemRow({
+  item,
+  canWrite,
+  canEditItems,
+  isPending,
+  onEditItem,
+  onDelete,
+}: RowProps) {
   const { t } = useTranslation();
   const theme = useTheme();
 
@@ -138,7 +164,11 @@ function SwipeableItemRow({ item, canWrite, canEditItems, isPending, onEditItem,
 
   const snapTo = (toValue: number) => {
     isOpen.current = toValue !== 0;
-    Animated.spring(translateX, { toValue, useNativeDriver: true, bounciness: 3 }).start();
+    Animated.spring(translateX, {
+      toValue,
+      useNativeDriver: true,
+      bounciness: 3,
+    }).start();
   };
 
   const closeRow = () => snapTo(0);
@@ -166,7 +196,10 @@ function SwipeableItemRow({ item, canWrite, canEditItems, isPending, onEditItem,
         const effective = (wasOpen ? -REVEAL_WIDTH : 0) + dx;
         if (!wasOpen && (effective < -SWIPE_THRESHOLD || vx < -0.5)) {
           snapTo(-REVEAL_WIDTH);
-        } else if (wasOpen && (effective > -REVEAL_WIDTH + SWIPE_THRESHOLD || vx > 0.3)) {
+        } else if (
+          wasOpen &&
+          (effective > -REVEAL_WIDTH + SWIPE_THRESHOLD || vx > 0.3)
+        ) {
           snapTo(0);
         } else {
           snapTo(wasOpen ? -REVEAL_WIDTH : 0);
@@ -184,8 +217,19 @@ function SwipeableItemRow({ item, canWrite, canEditItems, isPending, onEditItem,
       t("pos.detail.item.delete.title"),
       t("pos.detail.item.delete.message", { name: item.name }),
       [
-        { text: t("pos.detail.item.delete.cancel"), style: "cancel", onPress: closeRow },
-        { text: t("pos.detail.item.delete.confirm"), style: "destructive", onPress: () => { closeRow(); onDelete(); } },
+        {
+          text: t("pos.detail.item.delete.cancel"),
+          style: "cancel",
+          onPress: closeRow,
+        },
+        {
+          text: t("pos.detail.item.delete.confirm"),
+          style: "destructive",
+          onPress: () => {
+            closeRow();
+            onDelete();
+          },
+        },
       ],
     );
   };
@@ -194,7 +238,12 @@ function SwipeableItemRow({ item, canWrite, canEditItems, isPending, onEditItem,
 
   return (
     <View style={swipeStyles.container}>
-      <View style={[swipeStyles.deleteBack, { width: REVEAL_WIDTH, backgroundColor: theme.danger }]}>
+      <View
+        style={[
+          swipeStyles.deleteBack,
+          { width: REVEAL_WIDTH, backgroundColor: theme.danger },
+        ]}
+      >
         <Pressable
           onPress={handleDeletePress}
           style={swipeStyles.deleteBtn}
@@ -207,31 +256,58 @@ function SwipeableItemRow({ item, canWrite, canEditItems, isPending, onEditItem,
 
       <Animated.View
         {...panResponder.panHandlers}
-        style={[swipeStyles.animatedRow, { backgroundColor: theme.surfaceAlt, transform: [{ translateX }] }]}
+        style={[
+          swipeStyles.animatedRow,
+          { backgroundColor: theme.surfaceAlt, transform: [{ translateX }] },
+        ]}
       >
         <Pressable
-          onPress={canInteract ? () => { closeRow(); onEditItem(); } : undefined}
+          onPress={
+            canInteract
+              ? () => {
+                  closeRow();
+                  onEditItem();
+                }
+              : undefined
+          }
           style={({ pressed }) => [
             swipeStyles.rowPressable,
             pressed && canInteract && { opacity: 0.7 },
           ]}
         >
           <View style={swipeStyles.info}>
-            <Text style={[typography.body, { color: theme.text, fontWeight: "500" }]} numberOfLines={1}>
+            <Text
+              style={[
+                typography.body,
+                { color: theme.text, fontWeight: "500" },
+              ]}
+              numberOfLines={1}
+            >
               {item.name}
             </Text>
             {item.extras.length > 0 && (
-              <Text style={[typography.caption, { color: theme.textMuted }]} numberOfLines={1}>
+              <Text
+                style={[typography.caption, { color: theme.textMuted }]}
+                numberOfLines={1}
+              >
                 + {item.extras.map((e) => e.name).join(", ")}
               </Text>
             )}
             {item.removedIngredients.length > 0 && (
-              <Text style={[typography.caption, { color: theme.danger }]} numberOfLines={1}>
+              <Text
+                style={[typography.caption, { color: theme.danger }]}
+                numberOfLines={1}
+              >
                 — {item.removedIngredients.map((r) => r.name).join(", ")}
               </Text>
             )}
             {canWrite && (
-              <Text style={[typography.caption, { color: theme.textMuted, marginTop: 2 }]}>
+              <Text
+                style={[
+                  typography.caption,
+                  { color: theme.textMuted, marginTop: 2 },
+                ]}
+              >
                 ×{item.quantity}
               </Text>
             )}
@@ -243,13 +319,32 @@ function SwipeableItemRow({ item, canWrite, canEditItems, isPending, onEditItem,
               </Text>
             )}
             {item.status && ITEM_STATUS_COLORS[item.status] && (
-              <View style={[swipeStyles.statusBadge, { backgroundColor: ITEM_STATUS_COLORS[item.status].bg }]}>
-                <Text style={[typography.caption, { color: ITEM_STATUS_COLORS[item.status].text, fontWeight: "600" }]}>
+              <View
+                style={[
+                  swipeStyles.statusBadge,
+                  { backgroundColor: ITEM_STATUS_COLORS[item.status].bg },
+                ]}
+              >
+                <Text
+                  style={[
+                    typography.caption,
+                    {
+                      color: ITEM_STATUS_COLORS[item.status].text,
+                      fontWeight: "600",
+                    },
+                  ]}
+                >
                   {t(`pos.detail.itemStatus.${item.status}`)}
                 </Text>
               </View>
             )}
-            <Text style={[typography.body, swipeStyles.price, { color: theme.text }]}>
+            <Text
+              style={[
+                typography.body,
+                swipeStyles.price,
+                { color: theme.text },
+              ]}
+            >
               ${item.total.toFixed(2)}
             </Text>
           </View>
@@ -269,7 +364,12 @@ const swipeStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  deleteBtn: { flex: 1, width: "100%", justifyContent: "center", alignItems: "center" },
+  deleteBtn: {
+    flex: 1,
+    width: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
   animatedRow: { backgroundColor: "transparent" },
   rowPressable: {
     flexDirection: "row",
@@ -298,6 +398,7 @@ interface OrderDetailPanelProps {
   onBack?: () => void;
   /** Called after a successful complete or void — parent should clear selection. */
   onOrderClosed?: () => void;
+  setSelectedOrderId?: (id: string) => void;
 }
 
 export function OrderDetailPanel({
@@ -306,9 +407,17 @@ export function OrderDetailPanel({
   onOpenPaymentPanel,
   onBack,
   onOrderClosed,
+  setSelectedOrderId,
 }: OrderDetailPanelProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+
+  // Mobile: footer must clear the floating PosBottomNav (64px tall, 12px from bottom).
+  // Tablet: just clear the gesture bar with a comfortable margin.
+  const footerPaddingBottom = theme.isTablet
+    ? insets.bottom - 15
+    : insets.bottom + 40;
 
   const { data: order, isLoading } = useOrderDetails(orderId);
   const { data: paymentMethods } = useGetPaymentMethods({});
@@ -317,7 +426,11 @@ export function OrderDetailPanel({
   const deleteMutation = useRemoveOrderItem();
   const voidMutation = useUpdateOrder(orderId);
   const kitchenMutation = useSendToKitchen(orderId);
-  const { state: closeState, close: closeOrder, reset: resetClose } = useCloseOrder(orderId);
+  const {
+    state: closeState,
+    close: closeOrder,
+    reset: resetClose,
+  } = useCloseOrder(orderId);
   const isPending = editMutation.isPending || deleteMutation.isPending;
 
   const [editingItem, setEditingItem] = useState<OrderItem | null>(null);
@@ -346,8 +459,12 @@ export function OrderDetailPanel({
   const fullyPaid = remaining <= 0.001 && recordedPayments.length > 0;
 
   // Thread amountPaid into getOrderActions — canComplete = active && fully paid.
-  const { canComplete, canVoid, canEditItems } = getOrderActions(order, amountPaid);
-  const hasUnsentItems = order?.items.some((i) => i.status === OrderItemStatus.NEW) ?? false;
+  const { canComplete, canVoid, canEditItems } = getOrderActions(
+    order,
+    amountPaid,
+  );
+  const hasUnsentItems =
+    order?.items.some((i) => i.status === OrderItemStatus.NEW) ?? false;
 
   const handleKitchen = () => {
     if (!order || !canWrite) return;
@@ -356,8 +473,11 @@ export function OrderDetailPanel({
     });
   };
 
-  const selectedMethod = paymentMethods?.items.find((m) => m.id === selectedMethodId);
-  const isClosing = closeState.phase === "paying" || closeState.phase === "patching";
+  const selectedMethod = paymentMethods?.items.find(
+    (m) => m.id === selectedMethodId,
+  );
+  const isClosing =
+    closeState.phase === "paying" || closeState.phase === "patching";
 
   // ─── complete / pay logic ───────────────────────────────────────
   // Three sub-cases for the complete button press:
@@ -388,6 +508,7 @@ export function OrderDetailPanel({
     if (fullyPaid || !selectedMethod) {
       // Path A: balance already zero — skip payment, just PATCH.
       closeOrder();
+      setSelectedOrderId?.("");
       return;
     }
 
@@ -400,6 +521,7 @@ export function OrderDetailPanel({
       paymentMethodId: selectedMethod.id,
       paymentMethodName: selectedMethod.name,
     });
+    setSelectedOrderId?.("");
   };
 
   const handleVoidConfirm = (values: VoidFormValues) => {
@@ -411,13 +533,20 @@ export function OrderDetailPanel({
         voidReasonDetails: values.voidReasonDetails,
       },
       {
-        onSuccess: () => { setVoidOpen(false); onOrderClosed?.(); },
+        onSuccess: () => {
+          setVoidOpen(false);
+          onOrderClosed?.();
+        },
         onError: () => Alert.alert(t("pos.void.errors.failed")),
       },
     );
   };
 
-  const handleConfirmEdit = ({ quantity, selectedExtras, removedIngredients }: AddItemModalConfig) => {
+  const handleConfirmEdit = ({
+    quantity,
+    selectedExtras,
+    removedIngredients,
+  }: AddItemModalConfig) => {
     if (!editingItem) return;
     editMutation.mutate(
       {
@@ -457,7 +586,9 @@ export function OrderDetailPanel({
     return (
       <View style={[styles.empty, { backgroundColor: theme.bg }]}>
         <Ionicons name="receipt-outline" size={48} color={theme.textMuted} />
-        <Text style={[typography.h3, { color: theme.textMuted }]}>{t("pos.detail.noOrder")}</Text>
+        <Text style={[typography.h3, { color: theme.textMuted }]}>
+          {t("pos.detail.noOrder")}
+        </Text>
       </View>
     );
   }
@@ -474,7 +605,9 @@ export function OrderDetailPanel({
     return (
       <View style={[styles.empty, { backgroundColor: theme.bg }]}>
         <Ionicons name="receipt-outline" size={48} color={theme.textMuted} />
-        <Text style={[typography.h3, { color: theme.textMuted }]}>{t("pos.detail.noOrder")}</Text>
+        <Text style={[typography.h3, { color: theme.textMuted }]}>
+          {t("pos.detail.noOrder")}
+        </Text>
       </View>
     );
   }
@@ -484,21 +617,37 @@ export function OrderDetailPanel({
   return (
     <View style={[styles.root, { backgroundColor: theme.bg }]}>
       {/* HEADER */}
-      <View style={[styles.header, { backgroundColor: theme.surfaceAlt, borderBottomColor: theme.border }]}>
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: theme.surfaceAlt,
+            borderBottomColor: theme.border,
+          },
+        ]}
+      >
         <View style={styles.headerLeft}>
           {onBack && (
-            <Pressable onPress={onBack} hitSlop={10} style={({ pressed }) => [pressed && { opacity: 0.5 }]}>
+            <Pressable
+              onPress={onBack}
+              hitSlop={10}
+              style={({ pressed }) => [pressed && { opacity: 0.5 }]}
+            >
               <Ionicons name="chevron-back" size={22} color={theme.text} />
             </Pressable>
           )}
           <View>
-            <Text style={[typography.h3, { color: theme.text }]}>#{order.orderNumber}</Text>
+            <Text style={[typography.h3, { color: theme.text }]}>
+              #{order.orderNumber}
+            </Text>
             {order.customerName ? (
-              <Text style={[typography.caption, { color: theme.textMuted }]}>{order.customerName}</Text>
+              <Text style={[typography.caption, { color: theme.textMuted }]}>
+                {order.customerName}
+              </Text>
             ) : null}
           </View>
-          <OrderStatusBadge status={order.status} />
-          <OrderStatusBadge status={order.paymentStatus} type="payment" />
+          {/* <OrderStatusBadge status={order.status} /> */}
+          {/* <OrderStatusBadge status={order.paymentStatus} type="payment" /> */}
         </View>
         <View style={styles.actions}>
           {/* Print — placeholder, no logic yet */}
@@ -510,7 +659,9 @@ export function OrderDetailPanel({
             ]}
           >
             <Ionicons name="print-outline" size={16} color={theme.textMuted} />
-            <Text style={[typography.caption, { color: theme.textMuted }]}>{t("pos.detail.print")}</Text>
+            <Text style={[typography.caption, { color: theme.textMuted }]}>
+              {t("pos.detail.print")}
+            </Text>
           </Pressable>
 
           {/* Edit — pre-fill customerName; only when order is editable */}
@@ -525,8 +676,14 @@ export function OrderDetailPanel({
                 pressed && canWrite && { opacity: 0.6 },
               ]}
             >
-              <Ionicons name="create-outline" size={16} color={theme.textMuted} />
-              <Text style={[typography.caption, { color: theme.textMuted }]}>{t("pos.detail.edit")}</Text>
+              <Ionicons
+                name="create-outline"
+                size={16}
+                color={theme.textMuted}
+              />
+              <Text style={[typography.caption, { color: theme.textMuted }]}>
+                {t("pos.detail.edit")}
+              </Text>
             </Pressable>
           )}
 
@@ -539,24 +696,48 @@ export function OrderDetailPanel({
                 styles.actionBtn,
                 { backgroundColor: theme.surface, borderColor: theme.border },
                 (!canWrite || kitchenMutation.isPending) && { opacity: 0.4 },
-                pressed && canWrite && !kitchenMutation.isPending && { opacity: 0.6 },
+                pressed &&
+                  canWrite &&
+                  !kitchenMutation.isPending && { opacity: 0.6 },
               ]}
             >
-              {kitchenMutation.isPending
-                ? <ActivityIndicator size={14} color={theme.textMuted} />
-                : <Ionicons name="arrow-redo-outline" size={16} color={theme.textMuted} />}
-              <Text style={[typography.caption, { color: theme.textMuted }]}>{t("pos.detail.kitchen")}</Text>
+              {kitchenMutation.isPending ? (
+                <ActivityIndicator size={14} color={theme.textMuted} />
+              ) : (
+                <Ionicons
+                  name="arrow-redo-outline"
+                  size={16}
+                  color={theme.textMuted}
+                />
+              )}
+              <Text style={[typography.caption, { color: theme.textMuted }]}>
+                {t("pos.detail.kitchen")}
+              </Text>
             </Pressable>
           )}
         </View>
       </View>
 
       {/* BODY */}
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         {!canEditItems && (
-          <View style={[styles.cancelledBanner, { backgroundColor: theme.danger + "18", borderColor: theme.danger + "40" }]}>
+          <View
+            style={[
+              styles.cancelledBanner,
+              {
+                backgroundColor: theme.danger + "18",
+                borderColor: theme.danger + "40",
+              },
+            ]}
+          >
             <Ionicons name="ban-outline" size={15} color={theme.danger} />
-            <Text style={[typography.caption, { color: theme.danger, flex: 1 }]}>
+            <Text
+              style={[typography.caption, { color: theme.danger, flex: 1 }]}
+            >
               {t("pos.detail.cancelledNotice")}
             </Text>
           </View>
@@ -564,11 +745,21 @@ export function OrderDetailPanel({
 
         {order.items.length === 0 ? (
           <View style={styles.noItems}>
-            <Text style={[typography.bodySm, { color: theme.textMuted }]}>{t("pos.detail.noItems")}</Text>
+            <Text style={[typography.bodySm, { color: theme.textMuted }]}>
+              {t("pos.detail.noItems")}
+            </Text>
           </View>
         ) : (
           <View style={styles.section}>
-            <View style={[styles.itemsCard, { backgroundColor: theme.surfaceAlt, borderColor: theme.border }]}>
+            <View
+              style={[
+                styles.itemsCard,
+                {
+                  backgroundColor: theme.surfaceAlt,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
               {order.items.map((item, idx) => (
                 <View key={item.id ?? String(idx)}>
                   <SwipeableItemRow
@@ -580,7 +771,12 @@ export function OrderDetailPanel({
                     onDelete={() => handleDelete(item.id)}
                   />
                   {idx < order.items.length - 1 && (
-                    <View style={[styles.itemDivider, { backgroundColor: theme.border }]} />
+                    <View
+                      style={[
+                        styles.itemDivider,
+                        { backgroundColor: theme.border },
+                      ]}
+                    />
                   )}
                 </View>
               ))}
@@ -590,38 +786,72 @@ export function OrderDetailPanel({
       </ScrollView>
 
       {/* FOOTER */}
-      <View style={[styles.footer, { backgroundColor: theme.surfaceAlt, borderTopColor: theme.border }]}>
+      <View
+        style={[
+          styles.footer,
+          {
+            backgroundColor: theme.surfaceAlt,
+            borderTopColor: theme.border,
+            paddingBottom: footerPaddingBottom,
+          },
+        ]}
+      >
         {/* Totals + remaining */}
         <View style={styles.summaryCard}>
           <View style={styles.summaryRow}>
-            <Text style={[typography.body, { color: theme.textMuted }]}>{t("pos.detail.total")}</Text>
-            <Text style={[typography.body, { color: theme.text }]}>${orderTotal.toFixed(2)}</Text>
+            <Text style={[typography.body, { color: theme.textMuted }]}>
+              {t("pos.detail.total")}
+            </Text>
+            <Text style={[typography.body, { color: theme.text }]}>
+              ${orderTotal.toFixed(2)}
+            </Text>
           </View>
 
           {recordedPayments.length > 0 && (
             <View style={styles.summaryRow}>
-              <Text style={[typography.bodySm, { color: theme.textMuted }]}>{t("pos.detail.amountPaid")}</Text>
-              <Text style={[typography.bodySm, { color: theme.success }]}>−${amountPaid.toFixed(2)}</Text>
+              <Text style={[typography.bodySm, { color: theme.textMuted }]}>
+                {t("pos.detail.amountPaid")}
+              </Text>
+              <Text style={[typography.bodySm, { color: theme.success }]}>
+                −${amountPaid.toFixed(2)}
+              </Text>
             </View>
           )}
 
-          <View style={[styles.summaryDivider, { backgroundColor: theme.border }]} />
+          <View
+            style={[styles.summaryDivider, { backgroundColor: theme.border }]}
+          />
 
           <View style={styles.summaryRow}>
             {fullyPaid ? (
               <>
                 <View style={styles.paidBadge}>
-                  <Ionicons name="checkmark-circle" size={14} color={theme.success} />
-                  <Text style={[typography.bodySm, { color: theme.success, fontWeight: "700" }]}>
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={14}
+                    color={theme.success}
+                  />
+                  <Text
+                    style={[
+                      typography.bodySm,
+                      { color: theme.success, fontWeight: "700" },
+                    ]}
+                  >
                     {t("pos.detail.paidInFull")}
                   </Text>
                 </View>
-                <Text style={[typography.h3, { color: theme.success }]}>$0.00</Text>
+                <Text style={[typography.h3, { color: theme.success }]}>
+                  $0.00
+                </Text>
               </>
             ) : (
               <>
-                <Text style={[typography.h3, { color: theme.text }]}>{t("pos.detail.remaining")}</Text>
-                <Text style={[typography.h3, { color: theme.text }]}>${remaining.toFixed(2)}</Text>
+                <Text style={[typography.h3, { color: theme.text }]}>
+                  {t("pos.detail.remaining")}
+                </Text>
+                <Text style={[typography.h3, { color: theme.text }]}>
+                  ${remaining.toFixed(2)}
+                </Text>
               </>
             )}
           </View>
@@ -633,7 +863,10 @@ export function OrderDetailPanel({
         {closeState.phase === "patch_failed" && (
           <Pressable
             onPress={() => closeState.retry()}
-            style={[styles.retryBanner, { backgroundColor: theme.warning ?? "#f59e0b" }]}
+            style={[
+              styles.retryBanner,
+              { backgroundColor: theme.warning ?? "#f59e0b" },
+            ]}
           >
             <Ionicons name="warning-outline" size={16} color="#fff" />
             <Text style={[typography.caption, styles.retryBannerText]}>
@@ -644,7 +877,12 @@ export function OrderDetailPanel({
 
         {/* Quick-pay method chips — shown only when balance remains */}
         {!fullyPaid && canWrite && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces={false} contentContainerStyle={styles.paymentMethodsRow}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            bounces={false}
+            contentContainerStyle={styles.paymentMethodsRow}
+          >
             {paymentMethods?.items.map((cat) => {
               const active = selectedMethodId === cat.id;
               return (
@@ -654,21 +892,35 @@ export function OrderDetailPanel({
                   style={({ pressed }) => [
                     styles.paymentMethodChip,
                     {
-                      backgroundColor: active ? theme.primarySoft : theme.surface,
+                      backgroundColor: active
+                        ? theme.primarySoft
+                        : theme.surface,
                       borderColor: active ? theme.primary : theme.border,
                     },
                     pressed && { opacity: 0.7 },
                   ]}
                 >
-                  <Text style={[typography.bodySm, { color: active ? theme.primary : theme.text, fontWeight: active ? "700" : "400" }]}>
-                    {cat.name}
+                  <Ionicons
+                    name={"cash-outline"}
+                    size={25}
+                    color={active ? theme.primary : theme.text}
+                  />
+                  <Text
+                    style={[
+                      typography.bodySm,
+                      {
+                        color: active ? theme.primary : theme.text,
+                        fontWeight: active ? "700" : "400",
+                      },
+                    ]}
+                  >
+                    {" "}{cat.name}
                   </Text>
                 </Pressable>
               );
             })}
           </ScrollView>
         )}
-
 
         <View style={[styles.itemDivider, { backgroundColor: theme.border }]} />
 
@@ -695,7 +947,9 @@ export function OrderDetailPanel({
             style={({ pressed }) => [
               styles.footerBtn,
               styles.footerBtnClose,
-              { backgroundColor: completeEnabled ? theme.success : theme.border },
+              {
+                backgroundColor: completeEnabled ? theme.success : theme.border,
+              },
               pressed && completeEnabled && { opacity: 0.8 },
             ]}
           >
@@ -704,21 +958,29 @@ export function OrderDetailPanel({
             ) : (
               <Ionicons name="checkmark-outline" size={25} color="#fff" />
             )}
-            <Text style={[styles.footerBtnLabel, styles.footerBtnCloseLabel]}>{completeLabel}</Text>
+            <Text style={[styles.footerBtnLabel, styles.footerBtnCloseLabel]}>
+              {completeLabel}
+            </Text>
           </Pressable>
 
           {/* Split-payment shortcut → opens PaymentPanel */}
           {onOpenPaymentPanel && (
             <Pressable
               onPress={onOpenPaymentPanel}
+              disabled={orderTotal <= 0}
               style={({ pressed }) => [
                 styles.footerBtn,
                 styles.footerBtnAdvanced,
                 { backgroundColor: theme.surface, borderColor: theme.border },
-                pressed && { opacity: 0.8 },
+                orderTotal <= 0 && { opacity: 0.35 },
+                pressed && orderTotal > 0 && { opacity: 0.8 },
               ]}
             >
-              <Ionicons name="calculator-outline" size={25} color={theme.text} />
+              <Ionicons
+                name="calculator-outline"
+                size={25}
+                color={theme.text}
+              />
             </Pressable>
           )}
         </View>
@@ -757,14 +1019,24 @@ export function OrderDetailPanel({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md },
+  empty: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.md,
+  },
   header: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     gap: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    flexWrap: "wrap",
+  },
   actions: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
   actionBtn: {
     flexDirection: "row",
@@ -776,7 +1048,11 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   scroll: { flex: 1 },
-  scrollContent: { padding: spacing.md, gap: spacing.sm, paddingBottom: spacing.xl },
+  scrollContent: {
+    padding: spacing.md,
+    gap: spacing.sm,
+    paddingBottom: spacing.xl,
+  },
   cancelledBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -802,17 +1078,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 2,
   },
-  summaryDivider: { height: StyleSheet.hairlineWidth, marginVertical: spacing.xs },
+  summaryDivider: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: spacing.xs,
+  },
   paidBadge: { flexDirection: "row", alignItems: "center", gap: 4 },
   footer: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    paddingBottom: spacing.lg,
+    paddingTop: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     gap: spacing.sm,
   },
   paymentMethodsRow: {
-    height: 44,
+    height: 60,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
@@ -821,24 +1099,28 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
     borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  footerBtnRow: { flexDirection: "row", alignItems: "stretch", gap: spacing.sm },
+  footerBtnRow: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: spacing.sm,
+  },
   footerBtn: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.xs,
-    height: 52,
+    height: 50,
     borderRadius: radius.sm,
   },
-  footerBtnClose: { flex: 3, height: 52 },
+  footerBtnClose: { flex: 3, height: 50 },
   footerBtnAdvanced: { borderWidth: StyleSheet.hairlineWidth },
-  footerBtnLabel: { color: "#fff", fontSize: 13, fontWeight: "700" },
-  footerBtnCloseLabel: { fontSize: 15, fontWeight: "800" },
+  footerBtnLabel: { color: "#fff", fontSize: 12, fontWeight: "700" },
+  footerBtnCloseLabel: { fontSize: 12, fontWeight: "800" },
   retryBanner: {
     flexDirection: "row",
     alignItems: "center",

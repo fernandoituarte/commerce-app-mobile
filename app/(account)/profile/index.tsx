@@ -89,7 +89,7 @@ export default function ProfileScreen() {
       </SettingsGroup>
 
       {/* Subscription */}
-      <SettingsGroup title={t("account.sections.subscription")}>
+      {/* <SettingsGroup title={t("account.sections.subscription")}>
         <SettingsRow
           icon="star-outline"
           label={t("account.subscription.current")}
@@ -105,7 +105,7 @@ export default function ProfileScreen() {
           label={t("account.subscription.upgrade")}
           onPress={() => router.push("/(account)/subscription/create")}
         />
-      </SettingsGroup>
+      </SettingsGroup> */}
 
       {/* Sessions */}
       <SettingsGroup title={t("account.sections.sessions")}>
@@ -137,12 +137,12 @@ export default function ProfileScreen() {
               router.push("/(account)/settings/account/deactivate")
             }
           />
-          <SettingsRow
+          {/* <SettingsRow
             icon="trash-outline"
             label={t("account.delete.title")}
             destructive
             onPress={() => router.push("/(account)/settings/account/delete")}
-          />
+          /> */}
         </SettingsGroup>
       </DangerZone>
     </ScreenContainer>

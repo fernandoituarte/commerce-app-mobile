@@ -11,7 +11,7 @@
     },
     "orders": {
       "title": "Commandes",
-      "newOrder": "Nouveau",
+      "newOrder": "Ajouter une commande",
       "empty": "Aucune commande active",
       "error": "Impossible de charger les commandes",
       "retry": "Réessayer",

@@ -54,10 +54,15 @@ export default function OrgProfileScreen() {
       <View
         style={[
           styles.logoCard,
-          { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+          {
+            backgroundColor: theme.surfaceAlt,
+            borderColor: theme.border,
+            width: theme.isTablet ? "80%" : "100%",
+            alignSelf: theme.isTablet ? "center" : "flex-start",
+          },
         ]}
       >
-        <View style={styles.logoRow}>
+        <View style={[styles.logoRow]}>
           <View style={styles.logoWrap}>
             <Avatar name={orgName} size="xl" />
             <Pressable
@@ -87,7 +92,12 @@ export default function OrgProfileScreen() {
       <View
         style={[
           styles.section,
-          { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+          {
+            backgroundColor: theme.surfaceAlt,
+            borderColor: theme.border,
+            width: theme.isTablet ? "80%" : "100%",
+            alignSelf: theme.isTablet ? "center" : "flex-start",
+          },
         ]}
       >
         <Text
@@ -162,7 +172,11 @@ export default function OrgProfileScreen() {
 
       <Button
         title={t("org.actions.save")}
-        style={{ marginTop: spacing.sm }}
+        style={{
+          marginTop: spacing.sm,
+          width: theme.isTablet ? "80%" : "100%",
+          alignSelf: theme.isTablet ? "center" : "flex-start",
+        }}
         onPress={handleSubmit(onSubmit)}
         disabled={isPending}
       />

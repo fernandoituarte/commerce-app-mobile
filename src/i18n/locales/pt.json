@@ -11,7 +11,7 @@
     },
     "orders": {
       "title": "Pedidos",
-      "newOrder": "Novo",
+      "newOrder": "Novo pedido",
       "empty": "Nenhum pedido ativo",
       "error": "Não foi possível carregar os pedidos",
       "retry": "Tentar novamente",

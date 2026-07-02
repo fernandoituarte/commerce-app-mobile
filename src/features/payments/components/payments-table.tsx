@@ -30,7 +30,6 @@ interface PaymentsTableProps {
   page: number;
   onPageChange: (p: number) => void;
   onCancel: (item: Payment) => void;
-  onCreatePress: () => void;
   canWrite?: boolean;
 }
 
@@ -40,7 +39,6 @@ export function PaymentsTable({
   page,
   onPageChange,
   onCancel,
-  onCreatePress,
   canWrite = true,
 }: PaymentsTableProps) {
   const { t, i18n } = useTranslation();
@@ -58,7 +56,6 @@ export function PaymentsTable({
         title={t("org.paymentsPage.empty")}
         description={t("org.paymentsPage.emptyDescription")}
         actionLabel={t("org.paymentsPage.create")}
-        onAction={onCreatePress}
       />
     );
   }

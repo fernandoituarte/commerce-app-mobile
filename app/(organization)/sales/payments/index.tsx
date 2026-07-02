@@ -72,16 +72,7 @@ export default function PaymentsScreen() {
         page={page}
         onPageChange={setPage}
         onCancel={setPendingCancel}
-        onCreatePress={() => setCreateOpen(true)}
         canWrite={canWrite}
-      />
-
-      <FloatingAction onPress={() => setCreateOpen(true)} disabled={!canWrite} />
-
-      {/* ── Create modal ─────────────────────────────────────────── */}
-      <CreatePaymentModal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
       />
 
       {/* ── Cancel dialog ────────────────────────────────────────── */}

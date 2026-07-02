@@ -92,7 +92,6 @@ const NAV: NavGroup[] = [
         key: "orders",
         icon: "receipt-outline",
         route: "/(organization)/sales/orders",
-        badge: 3,
       },
       {
         key: "payments",
@@ -177,13 +176,13 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
           <Pressable
             style={[
               styles.modalSheet,
-              { backgroundColor: t.surface, borderColor: t.border },
+              { backgroundColor: t.surface, borderColor: t.border, width: t.isTablet ? "40%" : "100%" },
             ]}
           >
             <Text
               style={[
-                typography.h3,
-                { color: t.text, marginBottom: spacing.sm },
+                typography.body,
+                { color: t.text, marginBottom: spacing.sm, fontWeight: "500" },
               ]}
             >
               {tr("org.actions.selectOrganization")}
@@ -202,18 +201,12 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
                 <View style={{ flex: 1 }}>
                   <Text
                     style={[
-                      typography.body,
+                      typography.bodySm,
                       { color: t.text, fontWeight: "600" },
                     ]}
                     numberOfLines={1}
                   >
                     {org.organization.name}
-                  </Text>
-                  <Text
-                    style={[typography.caption, { color: t.textMuted }]}
-                    numberOfLines={1}
-                  >
-                    {org.organization.contactEmail}
                   </Text>
                 </View>
               </Pressable>
@@ -266,7 +259,7 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
             },
           ]}
         >
-          <FontAwesome name="exchange" size={16} color={t.textMuted} />
+          <Ionicons name="repeat-outline" size={20} color={t.textMuted} />
         </Pressable>
       </View>
 
@@ -320,13 +313,6 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
                   >
                     {tr(`org.nav.${item.key}`)}
                   </Text>
-                  {item.badge ? (
-                    <View
-                      style={[styles.badge, { backgroundColor: t.primary }]}
-                    >
-                      <Text style={styles.badgeText}>{item.badge}</Text>
-                    </View>
-                  ) : null}
                 </Pressable>
               );
             })}
@@ -407,6 +393,7 @@ const styles = StyleSheet.create({
   orgRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: spacing.sm,
     padding: spacing.sm,
     borderRadius: radius.md,

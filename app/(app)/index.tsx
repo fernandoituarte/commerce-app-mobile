@@ -2,7 +2,10 @@ import React, { useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PosTopBar } from "@/features/pos/components/layout/PosTopBar";
-import { PosBottomNav, type PosTab } from "@/features/pos/components/layout/PosBottomNav";
+import {
+  PosBottomNav,
+  type PosTab,
+} from "@/features/pos/components/layout/PosBottomNav";
 import { PosThreeCol } from "@/features/pos/components/layout/PosThreeCol";
 import { OrdersPanel } from "@/features/pos/components/panels/OrdersPanel";
 import { OrderDetailPanel } from "@/features/pos/components/panels/OrderDetailPanel";
@@ -56,8 +59,7 @@ export default function POSScreen() {
   // ── Tablet: 3-column layout ──────────────────────────────────────
   if (theme.isTablet) {
     return (
-      <SafeAreaView style={[styles.root, { backgroundColor: theme.bg }]}>
-        <PosTopBar />
+      <SafeAreaView edges={["top", "left", "right"]} style={[styles.root, { backgroundColor: theme.bg }]}>
         <PosThreeCol
           left={
             <OrdersPanel
@@ -72,11 +74,17 @@ export default function POSScreen() {
               canWrite={canWrite}
               onOpenPaymentPanel={handleCharge}
               onOrderClosed={handleOrderClosed}
+              setSelectedOrderId={setSelectedOrderId}
             />
           }
           right={
             rightPanel === "payment" ? (
-              <PaymentPanel orderId={selectedOrderId} canWrite={canWrite} onClose={handleClosePayment} />
+              <PaymentPanel
+                orderId={selectedOrderId}
+                canWrite={canWrite}
+                onClose={handleClosePayment}
+                setSelectedOrderId={setSelectedOrderId}
+              />
             ) : (
               <ProductsPanel
                 selectedOrderId={selectedOrderId}
@@ -86,15 +94,14 @@ export default function POSScreen() {
             )
           }
         />
+        <PosTopBar />
       </SafeAreaView>
     );
   }
 
   // ── Mobile: stacked panels with bottom nav ───────────────────────
   return (
-    <SafeAreaView style={[styles.root, { backgroundColor: theme.bg }]}>
-      <PosTopBar onMenuPress={() => {}} />
-
+    <SafeAreaView edges={["top", "left", "right"]} style={[styles.root, { backgroundColor: theme.bg }]}>
       <View style={styles.content}>
         {activeTab === "orders" && (
           <OrdersPanel
@@ -115,7 +122,11 @@ export default function POSScreen() {
         )}
 
         {activeTab === "detail" && rightPanel === "payment" && (
-          <PaymentPanel orderId={selectedOrderId} canWrite={canWrite} onClose={handleClosePayment} />
+          <PaymentPanel
+            orderId={selectedOrderId}
+            canWrite={canWrite}
+            onClose={handleClosePayment}
+          />
         )}
 
         {activeTab === "products" && (
@@ -127,18 +138,20 @@ export default function POSScreen() {
         )}
       </View>
 
-      <PosBottomNav
-        activeTab={activeTab}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          if (tab !== "detail") setRightPanel("products");
-        }}
-      />
+      {rightPanel !== "payment" && activeTab !== "orders" && (
+        <PosBottomNav
+          activeTab={activeTab}
+          onTabChange={(tab) => {
+            setActiveTab(tab);
+            if (tab !== "detail") setRightPanel("products");
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { flex: 1 },
+  content: { flex: 1, paddingBottom: 40 },
 });

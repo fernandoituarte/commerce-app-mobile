@@ -54,7 +54,7 @@ export function Avatar({ name, uri, size = "md" }: AvatarProps) {
     >
       <Text
         style={[
-          typography.h3,
+          typography.h1,
           { color: t.primary, fontSize: fontSizes[size] },
         ]}
       >

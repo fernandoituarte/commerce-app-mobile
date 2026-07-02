@@ -1,24 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OrgShell } from "@/shared/components/OrgShell";
-import { FloatingAction } from "@/shared/components/ui";
-import { useSubscriptionAccess } from "@/features/subscription/hooks/useSubscriptionAccess";
 import { useOrders } from "@/features/orders/hooks";
 import { OrdersFilters } from "@/features/orders/components/orders-filters";
 import { OrdersTable } from "@/features/orders/components/orders-table";
-import { CreateOrderModal } from "@/features/orders/components/create-order-modal";
 import { OrderStatus, DASHBOARD_DEFAULT_ORDER_STATUSES } from "@/features/orders/types";
 
 const LIMIT = 20;
 
 export default function OrdersScreen() {
   const { t } = useTranslation();
-  const { canWrite } = useSubscriptionAccess();
 
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all");
-  const [createOpen, setCreateOpen] = useState(false);
 
   // Reset to page 1 whenever search or status filter changes.
   useEffect(() => {
@@ -53,10 +48,6 @@ export default function OrdersScreen() {
         page={page}
         onPageChange={setPage}
       />
-
-      <FloatingAction onPress={() => setCreateOpen(true)} disabled={!canWrite} />
-
-      <CreateOrderModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </OrgShell>
   );
 }

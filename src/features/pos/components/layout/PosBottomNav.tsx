@@ -1,5 +1,7 @@
 import React from "react";
+import { BlurView } from "expo-blur";
 import { View, Text, Pressable, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { spacing, typography, useTheme } from "@/core/theme";
@@ -12,18 +14,27 @@ interface PosBottomNavProps {
   pendingCount?: number;
 }
 
-const TABS: { key: PosTab; icon: React.ComponentProps<typeof Ionicons>["name"]; labelKey: string }[] = [
+const TABS: {
+  key: PosTab;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  labelKey: string;
+}[] = [
   { key: "orders", icon: "list-outline", labelKey: "pos.nav.orders" },
   { key: "detail", icon: "receipt-outline", labelKey: "pos.nav.order" },
   { key: "products", icon: "grid-outline", labelKey: "pos.nav.products" },
 ];
 
-export function PosBottomNav({ activeTab, onTabChange, pendingCount }: PosBottomNavProps) {
+export function PosBottomNav({
+  activeTab,
+  onTabChange,
+  pendingCount,
+}: PosBottomNavProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.bar, { backgroundColor: theme.surfaceAlt, borderTopColor: theme.border }]}>
+    <BlurView intensity={40} tint={theme.scheme === "dark" ? "dark" : "light"} style={[styles.bar, { bottom: insets.bottom + 12, backgroundColor: theme.surfaceAlt + "cc", borderColor: theme.border }]}>
       {TABS.map((tab) => {
         const active = activeTab === tab.key;
         const showBadge = tab.key === "orders" && (pendingCount ?? 0) > 0;
@@ -32,14 +43,26 @@ export function PosBottomNav({ activeTab, onTabChange, pendingCount }: PosBottom
           <Pressable
             key={tab.key}
             onPress={() => onTabChange(tab.key)}
-            style={styles.tab}
+            style={[
+              styles.tab,
+              active && {
+                transform: [{ scale: 1.05 }],
+              },
+            ]}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
           >
-            <View style={styles.iconWrap}>
+            <View
+              style={[
+                styles.iconWrap,
+                active && {
+                  backgroundColor: theme.primary + "22",
+                },
+              ]}
+            >
               <Ionicons
                 name={tab.icon}
-                size={22}
+                size={26}
                 color={active ? theme.primary : theme.textMuted}
               />
               {showBadge && (
@@ -48,29 +71,23 @@ export function PosBottomNav({ activeTab, onTabChange, pendingCount }: PosBottom
                 </View>
               )}
             </View>
-            <Text
-              style={[
-                typography.caption,
-                {
-                  color: active ? theme.primary : theme.textMuted,
-                  fontWeight: active ? "700" : "400",
-                },
-              ]}
-            >
-              {t(tab.labelKey)}
-            </Text>
           </Pressable>
         );
       })}
-    </View>
+    </BlurView>
   );
 }
 
 const styles = StyleSheet.create({
   bar: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    height: 64,
     flexDirection: "row",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingBottom: spacing.sm,
+    borderRadius: 32,
+    overflow: "hidden",
+    borderWidth: 1,
   },
   tab: {
     flex: 1,
@@ -78,7 +95,13 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     gap: 3,
   },
-  iconWrap: { position: "relative" },
+  iconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 22,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   badge: {
     position: "absolute",
     top: -4,

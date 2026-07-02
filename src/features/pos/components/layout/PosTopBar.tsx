@@ -18,7 +18,7 @@ export function PosTopBar({ compact, onMenuPress }: PosTopBarProps) {
 
   if (compact) {
     return (
-      <View style={[styles.barCompact, { backgroundColor: theme.surfaceAlt, borderBottomColor: theme.border }]}>
+      <View style={[styles.barCompact, { backgroundColor: theme.surfaceAlt, borderTopColor: theme.border }]}>
         <Pressable onPress={onMenuPress} hitSlop={8} style={({ pressed }) => [pressed && { opacity: 0.5 }]}>
           <Ionicons name="menu" size={24} color={theme.text} />
         </Pressable>
@@ -30,24 +30,17 @@ export function PosTopBar({ compact, onMenuPress }: PosTopBarProps) {
   }
 
   return (
-    <View style={[styles.bar, { backgroundColor: theme.surfaceAlt, borderBottomColor: theme.border }]}>
+    <View style={[styles.bar, { backgroundColor: theme.surfaceAlt, borderTopColor: theme.border }]}>
       <View style={styles.right}>
         <Pressable
           onPress={() => router.push("/(organization)/profile")}
           style={({ pressed }) => [styles.navBtn, { borderColor: theme.border }, pressed && { opacity: 0.7 }]}
         >
-          <Ionicons name="business-outline" size={16} color={theme.textMuted} />
+          <Ionicons name="storefront-outline" size={16} color={theme.textMuted} />
           <Text style={[typography.caption, { color: theme.textMuted }]}>{t("pos.topBar.org")}</Text>
         </Pressable>
-        <Pressable
-          onPress={() => router.push("/(account)/profile")}
-          style={({ pressed }) => [styles.navBtn, { borderColor: theme.border }, pressed && { opacity: 0.7 }]}
-        >
-          <Ionicons name="person-outline" size={16} color={theme.textMuted} />
-          <Text style={[typography.caption, { color: theme.textMuted }]}>{t("pos.topBar.account")}</Text>
-        </Pressable>
         <Pressable onPress={() => router.push("/(account)/profile")} hitSlop={6}>
-          <Avatar name="Alex Morgan" size="sm" />
+          <Ionicons name="settings-outline" size={18} color={theme.textMuted} />
         </Pressable>
       </View>
     </View>
@@ -56,11 +49,11 @@ export function PosTopBar({ compact, onMenuPress }: PosTopBarProps) {
 
 const styles = StyleSheet.create({
   bar: {
-    height: 56,
+    height: 52,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   barCompact: {
     height: 52,
@@ -68,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   right: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginLeft: "auto" },
   navBtn: {

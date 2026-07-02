@@ -21,22 +21,30 @@ import {
   useCreateManualPayment,
   useCancelPayment,
 } from "@/features/payments/hooks";
-import { Currency, FailureReason, PaymentStatus } from "@/features/payments/types";
+import {
+  Currency,
+  FailureReason,
+  PaymentStatus,
+} from "@/features/payments/types";
 import type { Payment } from "@/features/payments/types";
 
 // ─── Failure reason → i18n key map ───────────────────────────────
 // Single source of truth: every FailureReason value maps to one key
 // under pos.payment.failureReason.* in each locale.
 const FAILURE_REASON_KEY: Record<FailureReason, string> = {
-  [FailureReason.ORDER_CANCELLED]:          "pos.payment.failureReason.ORDER_CANCELLED",
-  [FailureReason.STAFF_CANCEL]:             "pos.payment.failureReason.STAFF_CANCEL",
-  [FailureReason.WRONG_AMOUNT]:             "pos.payment.failureReason.WRONG_AMOUNT",
-  [FailureReason.WRONG_PAYMENT_METHOD]:     "pos.payment.failureReason.WRONG_PAYMENT_METHOD",
-  [FailureReason.CUSTOMER_CANCELLED]:       "pos.payment.failureReason.CUSTOMER_CANCELLED",
-  [FailureReason.DUPLICATE_PAYMENT]:        "pos.payment.failureReason.DUPLICATE_PAYMENT",
-  [FailureReason.PAYMENT_FAILED]:           "pos.payment.failureReason.PAYMENT_FAILED",
-  [FailureReason.CHECKOUT_SESSION_EXPIRED]: "pos.payment.failureReason.CHECKOUT_SESSION_EXPIRED",
-  [FailureReason.PAYMENT_CANCELED]:         "pos.payment.failureReason.PAYMENT_CANCELED",
+  [FailureReason.ORDER_CANCELLED]: "pos.payment.failureReason.ORDER_CANCELLED",
+  [FailureReason.WRONG_AMOUNT]: "pos.payment.failureReason.WRONG_AMOUNT",
+  [FailureReason.WRONG_PAYMENT_METHOD]:
+    "pos.payment.failureReason.WRONG_PAYMENT_METHOD",
+  [FailureReason.CUSTOMER_CANCELLED]:
+    "pos.payment.failureReason.CUSTOMER_CANCELLED",
+  [FailureReason.DUPLICATE_PAYMENT]:
+    "pos.payment.failureReason.DUPLICATE_PAYMENT",
+  [FailureReason.PAYMENT_FAILED]: "pos.payment.failureReason.PAYMENT_FAILED",
+  [FailureReason.CHECKOUT_SESSION_EXPIRED]:
+    "pos.payment.failureReason.CHECKOUT_SESSION_EXPIRED",
+  [FailureReason.PAYMENT_CANCELED]:
+    "pos.payment.failureReason.PAYMENT_CANCELED",
 };
 
 const TERMINAL_PAYMENT_STATUSES = new Set<PaymentStatus>([
@@ -70,15 +78,25 @@ interface PaymentRowProps {
   isCancelling: boolean;
 }
 
-function PaymentRow({ payment, canCancel, onCancel, isCancelling }: PaymentRowProps) {
+function PaymentRow({
+  payment,
+  canCancel,
+  onCancel,
+  isCancelling,
+}: PaymentRowProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const amountDollars = payment.amount / 100;
   const isTerminal = TERMINAL_PAYMENT_STATUSES.has(payment.status);
-  const reasonKey = payment.failureReason ? FAILURE_REASON_KEY[payment.failureReason] : null;
+  const reasonKey = payment.failureReason
+    ? FAILURE_REASON_KEY[payment.failureReason]
+    : null;
 
   const cancelledDate = payment.cancelledAt
-    ? new Date(payment.cancelledAt).toLocaleDateString(i18n.language, { month: "short", day: "numeric" })
+    ? new Date(payment.cancelledAt).toLocaleDateString(i18n.language, {
+        month: "short",
+        day: "numeric",
+      })
     : null;
 
   const handleCancelPress = () => {
@@ -97,15 +115,26 @@ function PaymentRow({ payment, canCancel, onCancel, isCancelling }: PaymentRowPr
   };
 
   return (
-    <View style={[
-      rowStyles.row,
-      {
-        backgroundColor: isTerminal ? theme.surface : theme.surfaceAlt,
-        borderColor: isTerminal ? theme.danger + "40" : theme.border,
-        opacity: isTerminal ? 0.8 : 1,
-      },
-    ]}>
-      <View style={[rowStyles.iconWrap, { backgroundColor: isTerminal ? theme.danger + "18" : theme.primarySoft }]}>
+    <View
+      style={[
+        rowStyles.row,
+        {
+          backgroundColor: isTerminal ? theme.surface : theme.surfaceAlt,
+          borderColor: isTerminal ? theme.danger + "40" : theme.border,
+          opacity: isTerminal ? 0.8 : 1,
+        },
+      ]}
+    >
+      <View
+        style={[
+          rowStyles.iconWrap,
+          {
+            backgroundColor: isTerminal
+              ? theme.danger + "18"
+              : theme.primarySoft,
+          },
+        ]}
+      >
         <Ionicons
           name={isTerminal ? "close-circle-outline" : "card-outline"}
           size={16}
@@ -113,12 +142,19 @@ function PaymentRow({ payment, canCancel, onCancel, isCancelling }: PaymentRowPr
         />
       </View>
       <View style={rowStyles.info}>
-        <Text style={[typography.bodySm, { color: theme.text, fontWeight: "500" }]} numberOfLines={1}>
+        <Text
+          style={[typography.bodySm, { color: theme.text, fontWeight: "500" }]}
+          numberOfLines={1}
+        >
           {payment.paymentMethodName ?? "—"}
         </Text>
         {reasonKey ? (
-          <Text style={[typography.caption, { color: theme.danger }]} numberOfLines={1}>
-            {t(reasonKey)}{cancelledDate ? ` · ${cancelledDate}` : ""}
+          <Text
+            style={[typography.caption, { color: theme.danger }]}
+            numberOfLines={1}
+          >
+            {t(reasonKey)}
+            {cancelledDate ? ` · ${cancelledDate}` : ""}
           </Text>
         ) : (
           <Text style={[typography.caption, { color: theme.textMuted }]}>
@@ -126,7 +162,16 @@ function PaymentRow({ payment, canCancel, onCancel, isCancelling }: PaymentRowPr
           </Text>
         )}
       </View>
-      <Text style={[typography.body, { color: isTerminal ? theme.textMuted : theme.text, fontWeight: "600", textDecorationLine: isTerminal ? "line-through" : "none" }]}>
+      <Text
+        style={[
+          typography.body,
+          {
+            color: isTerminal ? theme.textMuted : theme.text,
+            fontWeight: "600",
+            textDecorationLine: isTerminal ? "line-through" : "none",
+          },
+        ]}
+      >
         ${amountDollars.toFixed(2)}
       </Text>
 
@@ -158,13 +203,14 @@ const rowStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    padding: spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
   },
   iconWrap: {
-    width: 32,
-    height: 32,
+    width: 24,
+    height: 24,
     borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
@@ -185,15 +231,26 @@ interface PaymentPanelProps {
   orderId: string;
   canWrite: boolean;
   onClose?: () => void;
+  setSelectedOrderId?: (id: string) => void;
 }
 
-export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) {
+export function PaymentPanel({
+  orderId,
+  canWrite,
+  onClose,
+  setSelectedOrderId,
+}: PaymentPanelProps) {
   const { t } = useTranslation();
   const theme = useTheme();
 
   const { data: order } = useOrderDetails(orderId);
   const { data: paymentMethods } = useGetPaymentMethods({});
-  const { allPayments, payments, amountPaid, isLoading: isLoadingPayments } = useOrderPayments(orderId);
+  const {
+    allPayments,
+    payments,
+    amountPaid,
+    isLoading: isLoadingPayments,
+  } = useOrderPayments(orderId);
   const createPayment = useCreateManualPayment();
   const cancelPayment = useCancelPayment();
   const { state: closeState, close: completeOrder } = useCloseOrder(orderId);
@@ -207,7 +264,9 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
 
   const [amount, setAmount] = useState(() => remaining.toFixed(2));
   const [paymentMethodId, setPaymentMethodId] = useState<string | null>(null);
-  const [paymentMethodName, setPaymentMethodName] = useState<string | null>(null);
+  const [paymentMethodName, setPaymentMethodName] = useState<string | null>(
+    null,
+  );
   // Track which payment is currently being cancelled so its row shows a spinner.
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
@@ -226,7 +285,8 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
     amountValid &&
     !createPayment.isPending;
 
-  const isCompleting = closeState.phase === "paying" || closeState.phase === "patching";
+  const isCompleting =
+    closeState.phase === "paying" || closeState.phase === "patching";
 
   const handleKey = (key: string) => setAmount((prev) => applyKey(prev, key));
 
@@ -272,16 +332,25 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
     );
   };
 
-
   const handleCompleteOrder = () => {
     if (!canComplete || !canWrite || isCompleting) return;
     completeOrder();
+    onClose?.();
+    setSelectedOrderId?.("");
   };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.bg }]}>
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: theme.surfaceAlt, borderBottomColor: theme.border }]}>
+      {/* <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: theme.surfaceAlt,
+            borderBottomColor: theme.border,
+          },
+        ]}
+      >
         <Pressable
           onPress={onClose}
           hitSlop={8}
@@ -293,91 +362,29 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
           {t("pos.payment.title")}
         </Text>
         {order && (
-          <Text style={[typography.bodySm, { color: theme.textMuted }]}>#{order.orderNumber}</Text>
+          <Text style={[typography.bodySm, { color: theme.textMuted }]}>
+            #{order.orderNumber}
+          </Text>
         )}
-      </View>
-
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Order summary + remaining */}
-        <View style={[styles.summaryCard, { backgroundColor: theme.surfaceAlt, borderColor: theme.border }]}>
-          <View style={styles.summaryRow}>
-            <Text style={[typography.caption, { color: theme.textMuted }]}>{t("pos.payment.orderTotal")}</Text>
-            <Text style={[typography.h3, { color: theme.text }]}>${orderTotal.toFixed(2)}</Text>
-          </View>
-
-          {amountPaid > 0 && (
-            <View style={styles.summaryRow}>
-              <Text style={[typography.caption, { color: theme.textMuted }]}>{t("pos.payment.paid")}</Text>
-              <Text style={[typography.body, { color: theme.success }]}>−${amountPaid.toFixed(2)}</Text>
-            </View>
-          )}
-
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
-
-          <View style={styles.summaryRow}>
-            {canComplete ? (
-              <>
-                <View style={styles.paidBadge}>
-                  <Ionicons name="checkmark-circle" size={14} color={theme.success} />
-                  <Text style={[typography.bodySm, { color: theme.success, fontWeight: "700" }]}>
-                    {t("pos.payment.paidInFull")}
-                  </Text>
-                </View>
-                <Text style={[typography.h3, { color: theme.success }]}>$0.00</Text>
-              </>
-            ) : (
-              <>
-                <Text style={[typography.caption, { color: theme.textMuted }]}>
-                  {t("pos.payment.remaining")}
-                </Text>
-                <Text style={[typography.h2, { color: theme.text }]}>${remaining.toFixed(2)}</Text>
-              </>
-            )}
-          </View>
-        </View>
-
-        {/* Recorded payments list */}
-        {isLoadingPayments ? (
-          <ActivityIndicator color={theme.primary} style={{ alignSelf: "center" }} />
-        ) : allPayments.length > 0 ? (
-          <View style={styles.paymentsList}>
-            <Text style={[typography.caption, { color: theme.textMuted, letterSpacing: 0.5 }]}>
-              {t("pos.payment.recordedPayments").toUpperCase()}
+      </View> */}
+      {!canComplete && canWrite && canEditItems && (
+        <>
+          <Pressable
+            onPress={onClose}
+            hitSlop={8}
+            style={({ pressed }) => [pressed && { opacity: 0.5 }]}
+          >
+            <Ionicons name="close-outline" size={22} color={theme.text} />
+          </Pressable>
+          {/* Amount display */}
+          <View style={[styles.amountCard]}>
+            <Text style={[typography.caption, { color: theme.textMuted }]}>
+              {t("pos.payment.enterAmount")}
             </Text>
-            {allPayments.map((p) => (
-              <PaymentRow
-                key={p.id}
-                payment={p}
-                canCancel={canCancel}
-                isCancelling={cancellingId === p.id}
-                onCancel={() => handleCancelPayment(p)}
-              />
-            ))}
-          </View>
-        ) : null}
-
-        {/* Add payment section — hidden when already fully paid */}
-        {!canComplete && canWrite && canEditItems && (
-          <>
-            {/* Amount display */}
-            <View style={[
-              styles.amountCard,
-              {
-                backgroundColor: theme.surfaceAlt,
-                borderColor: amountExceedsRemaining ? theme.danger : theme.border,
-              },
-            ]}>
-              <Text style={[typography.caption, { color: theme.textMuted }]}>
-                {t("pos.payment.enterAmount")}
-              </Text>
-              <View style={styles.amountRow}>
-                <Text style={[styles.amountText, { color: theme.text }]}>$</Text>
-                <Text style={[
+            <View style={styles.amountRow}>
+              <Text style={[styles.amountText, { color: theme.text }]}>$</Text>
+              <Text
+                style={[
                   styles.amountText,
                   {
                     color: amountExceedsRemaining
@@ -386,24 +393,120 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
                         ? theme.success
                         : theme.text,
                   },
-                ]}>
-                  {amount}
-                </Text>
-              </View>
-
-              {/* Over-remaining error */}
-              {amountExceedsRemaining && (
-                <View style={[styles.errorPill, { backgroundColor: theme.danger + "18" }]}>
-                  <Ionicons name="warning-outline" size={13} color={theme.danger} />
-                  <Text style={[typography.caption, { color: theme.danger, fontWeight: "600" }]}>
-                    {t("pos.payment.errors.exceedsRemaining", { remaining: remaining.toFixed(2) })}
-                  </Text>
-                </View>
-              )}
+                ]}
+              >
+                {amount}
+              </Text>
             </View>
 
+            {/* Over-remaining error */}
+            {amountExceedsRemaining && (
+              <View
+                style={[
+                  styles.errorPill,
+                  { backgroundColor: theme.danger + "18" },
+                ]}
+              >
+                <Ionicons
+                  name="warning-outline"
+                  size={13}
+                  color={theme.danger}
+                />
+                <Text
+                  style={[
+                    typography.caption,
+                    { color: theme.danger, fontWeight: "600" },
+                  ]}
+                >
+                  {t("pos.payment.errors.exceedsRemaining", {
+                    remaining: remaining.toFixed(2),
+                  })}
+                </Text>
+              </View>
+            )}
+          </View>
+        </>
+      )}
+      {/* Order summary + remaining */}
+      <View
+        style={[
+          styles.summaryCard,
+          { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+        ]}
+      >
+        <View style={styles.summaryRow}>
+          <Text style={[typography.caption, { color: theme.textMuted }]}>
+            {t("pos.payment.orderTotal")}
+          </Text>
+          <Text style={[typography.h3, { color: theme.text }]}>
+            ${orderTotal.toFixed(2)}
+          </Text>
+        </View>
+
+        {amountPaid > 0 && (
+          <View style={styles.summaryRow}>
+            <Text style={[typography.caption, { color: theme.textMuted }]}>
+              {t("pos.payment.paid")}
+            </Text>
+            <Text style={[typography.body, { color: theme.success }]}>
+              −${amountPaid.toFixed(2)}
+            </Text>
+          </View>
+        )}
+
+        <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+        <View style={styles.summaryRow}>
+          {canComplete ? (
+            <>
+              <View style={styles.paidBadge}>
+                <Ionicons
+                  name="checkmark-circle"
+                  size={14}
+                  color={theme.success}
+                />
+                <Text
+                  style={[
+                    typography.bodySm,
+                    { color: theme.success, fontWeight: "700" },
+                  ]}
+                >
+                  {t("pos.payment.paidInFull")}
+                </Text>
+              </View>
+              <Text style={[typography.h3, { color: theme.success }]}>
+                $0.00
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={[typography.caption, { color: theme.textMuted }]}>
+                {t("pos.payment.remaining")}
+              </Text>
+              <Text style={[typography.h3, { color: theme.text }]}>
+                ${remaining.toFixed(2)}
+              </Text>
+            </>
+          )}
+        </View>
+      </View>
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Add payment section — hidden when already fully paid */}
+        {!canComplete && canWrite && canEditItems && (
+          <>
             {/* Payment method grid */}
-            <Text style={[typography.caption, { color: theme.textMuted, letterSpacing: 0.5 }]}>
+            <Text
+              style={[
+                typography.caption,
+                { color: theme.textMuted, letterSpacing: 0.5 },
+              ]}
+            >
               {t("pos.payment.method").toUpperCase()}
             </Text>
             <View style={styles.methodGrid}>
@@ -419,7 +522,9 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
                     style={({ pressed }) => [
                       styles.methodBtn,
                       {
-                        backgroundColor: active ? theme.primary : theme.surfaceAlt,
+                        backgroundColor: active
+                          ? theme.primary
+                          : theme.surfaceAlt,
                         borderColor: active ? theme.primary : theme.border,
                       },
                       pressed && { opacity: 0.7 },
@@ -428,7 +533,10 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
                     <Text
                       style={[
                         typography.caption,
-                        { color: active ? "#fff" : theme.text, fontWeight: active ? "700" : "400" },
+                        {
+                          fontSize: 9,
+                          color: active ? "#fff" : theme.text,
+                        },
                       ]}
                     >
                       {pm.name}
@@ -438,33 +546,47 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
               })}
             </View>
 
-            {/* Quick-amount shortcuts */}
-            <View style={styles.quickRow}>
-              {[remaining, remaining / 2].filter((v) => v > 0.001).map((v, i) => (
-                <Pressable
-                  key={i}
-                  onPress={() => setAmount(v.toFixed(2))}
-                  style={({ pressed }) => [
-                    styles.quickBtn,
-                    { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
-                    pressed && { opacity: 0.7 },
-                  ]}
-                >
-                  <Text style={[typography.caption, { color: theme.primary, fontWeight: "600" }]}>
-                    {i === 0 ? t("pos.payment.exactAmount") : t("pos.payment.halfAmount")} ${v.toFixed(2)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
             {/* Numpad */}
             <NumPad onKey={handleKey} />
           </>
         )}
+
+        {/* Recorded payments list */}
+        {isLoadingPayments ? (
+          <ActivityIndicator
+            color={theme.primary}
+            style={{ alignSelf: "center" }}
+          />
+        ) : allPayments.length > 0 ? (
+          <View style={styles.paymentsList}>
+            <Text
+              style={[
+                typography.caption,
+                { color: theme.textMuted, letterSpacing: 0.5 },
+              ]}
+            >
+              {t("pos.payment.recordedPayments").toUpperCase()}
+            </Text>
+            {allPayments.map((p) => (
+              <PaymentRow
+                key={p.id}
+                payment={p}
+                canCancel={canCancel}
+                isCancelling={cancellingId === p.id}
+                onCancel={() => handleCancelPayment(p)}
+              />
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
 
       {/* Footer CTA */}
-      <View style={[styles.footer, { backgroundColor: theme.surfaceAlt, borderTopColor: theme.border }]}>
+      <View
+        style={[
+          styles.footer,
+          { backgroundColor: theme.surfaceAlt, borderTopColor: theme.border },
+        ]}
+      >
         {canComplete ? (
           /* Balance is zero — "Complete Order" */
           <Pressable
@@ -473,8 +595,10 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
             style={({ pressed }) => [
               styles.confirmBtn,
               {
-                backgroundColor: canWrite && !isCompleting ? theme.success : theme.border,
-                borderColor: canWrite && !isCompleting ? theme.success : theme.border,
+                backgroundColor:
+                  canWrite && !isCompleting ? theme.success : theme.border,
+                borderColor:
+                  canWrite && !isCompleting ? theme.success : theme.border,
               },
               pressed && canWrite && !isCompleting && { opacity: 0.8 },
             ]}
@@ -482,9 +606,18 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
             {isCompleting ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
-              <Ionicons name="checkmark-circle-outline" size={20} color={canWrite ? "#fff" : theme.textMuted} />
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={20}
+                color={canWrite ? "#fff" : theme.textMuted}
+              />
             )}
-            <Text style={[styles.confirmText, { color: canWrite && !isCompleting ? "#fff" : theme.textMuted }]}>
+            <Text
+              style={[
+                styles.confirmText,
+                { color: canWrite && !isCompleting ? "#fff" : theme.textMuted },
+              ]}
+            >
               {closeState.phase === "patch_failed"
                 ? t("pos.detail.close.retry")
                 : t("pos.payment.completeOrder")}
@@ -513,7 +646,12 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
                 color={canAddPayment ? "#fff" : theme.textMuted}
               />
             )}
-            <Text style={[styles.confirmText, { color: canAddPayment ? "#fff" : theme.textMuted }]}>
+            <Text
+              style={[
+                styles.confirmText,
+                { color: canAddPayment ? "#fff" : theme.textMuted },
+              ]}
+            >
               {t("pos.payment.addPayment")}
             </Text>
           </Pressable>
@@ -522,11 +660,21 @@ export function PaymentPanel({ orderId, canWrite, onClose }: PaymentPanelProps) 
         {/* Partial-failure retry banner */}
         {closeState.phase === "patch_failed" && (
           <Pressable
-            onPress={() => closeState.phase === "patch_failed" && closeState.retry()}
-            style={[styles.retryBanner, { backgroundColor: (theme as any).warning ?? "#f59e0b" }]}
+            onPress={() =>
+              closeState.phase === "patch_failed" && closeState.retry()
+            }
+            style={[
+              styles.retryBanner,
+              { backgroundColor: (theme as any).warning ?? "#f59e0b" },
+            ]}
           >
             <Ionicons name="warning-outline" size={15} color="#fff" />
-            <Text style={[typography.caption, { color: "#fff", fontWeight: "600", flex: 1 }]}>
+            <Text
+              style={[
+                typography.caption,
+                { color: "#fff", fontWeight: "600", flex: 1 },
+              ]}
+            >
               {t("pos.detail.close.patchFailed")}
             </Text>
           </Pressable>
@@ -548,15 +696,17 @@ const styles = StyleSheet.create({
   },
   scroll: { flex: 1 },
   scrollContent: {
-    padding: spacing.md,
-    gap: spacing.md,
+    padding: spacing.sm,
+    gap: spacing.sm,
     paddingBottom: spacing.xl,
   },
   summaryCard: {
-    padding: spacing.md,
-    borderRadius: radius.lg,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.xs,
+    gap: 2,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
-    gap: spacing.xs,
   },
   summaryRow: {
     flexDirection: "row",
@@ -567,14 +717,13 @@ const styles = StyleSheet.create({
   paidBadge: { flexDirection: "row", alignItems: "center", gap: 4 },
   paymentsList: { gap: spacing.sm },
   amountCard: {
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     alignItems: "center",
     gap: spacing.sm,
   },
   amountRow: { flexDirection: "row", alignItems: "flex-end", gap: 4 },
-  amountText: { fontSize: 40, fontWeight: "800", lineHeight: 48 },
+  amountText: { fontSize: 28, fontWeight: "800", lineHeight: 32 },
   errorPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -588,12 +737,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radius.lg,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
-    minWidth: "45%",
-    flex: 1,
+    flexGrow: 0,
+    flexShrink: 1,
+    minWidth: 90,
   },
   quickRow: { flexDirection: "row", gap: spacing.sm },
   quickBtn: {
@@ -615,11 +765,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    height: 56,
+    height: 44,
     borderRadius: radius.lg,
     borderWidth: 1.5,
   },
-  confirmText: { fontSize: 17, fontWeight: "800" },
+  confirmText: { fontSize: 15, fontWeight: "800" },
   retryBanner: {
     flexDirection: "row",
     alignItems: "center",

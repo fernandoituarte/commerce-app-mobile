@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Pressable, StyleSheet, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useForm, Controller } from "react-hook-form";
@@ -41,7 +47,9 @@ export default function OrgProfileScreen() {
   const { mutate: updateOrg, isPending } = useUpdateOrganization();
 
   // ─── Stripe Connect ─────────────────────────────────────────────
-  const [stripeStatus, setStripeStatus] = useState<"idle" | "pending" | "complete">("idle");
+  const [stripeStatus, setStripeStatus] = useState<
+    "idle" | "pending" | "complete"
+  >("idle");
 
   const {
     mutate: stripeConnect,
@@ -154,7 +162,7 @@ export default function OrgProfileScreen() {
       <View
         style={[
           styles.logoCard,
-          { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+          { backgroundColor: theme.surfaceAlt, borderColor: theme.border, width: theme.isTablet ? "80%" : "100%", alignSelf: theme.isTablet ? "center" : "flex-start" },
         ]}
       >
         <View style={styles.logoRow}>
@@ -188,7 +196,7 @@ export default function OrgProfileScreen() {
       <View
         style={[
           styles.section,
-          { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+          { backgroundColor: theme.surfaceAlt, borderColor: theme.border, width: theme.isTablet ? "80%" : "100%", alignSelf: theme.isTablet ? "center" : "flex-start" },
         ]}
       >
         <Text
@@ -262,7 +270,7 @@ export default function OrgProfileScreen() {
       </View>
 
       {/* Stripe section */}
-      <View
+      {/* <View
         style={[
           styles.section,
           styles.stripeSection,
@@ -282,10 +290,10 @@ export default function OrgProfileScreen() {
           ]}
         >
           {t("org.profile.stripeDescription")}
-        </Text>
+        </Text> */}
 
-        {/* Account ID row — only when connected */}
-        {hasStripeAccount && (
+      {/* Account ID row — only when connected */}
+      {/* {hasStripeAccount && (
           <View
             style={[
               styles.stripeId,
@@ -309,10 +317,10 @@ export default function OrgProfileScreen() {
               <Badge label={t("org.profile.stripeConnected")} tone="success" />
             )}
           </View>
-        )}
+        )} */}
 
-        {/* Not connected */}
-        {!hasStripeAccount && (
+      {/* Not connected */}
+      {/* {!hasStripeAccount && (
           <Text
             style={[
               typography.bodySm,
@@ -321,10 +329,10 @@ export default function OrgProfileScreen() {
           >
             {t("org.profile.stripeNotConnected")}
           </Text>
-        )}
+        )} */}
 
-        {/* Error message */}
-        {stripeError && (
+      {/* Error message */}
+      {/* {stripeError && (
           <Text
             style={[
               typography.bodySm,
@@ -333,10 +341,10 @@ export default function OrgProfileScreen() {
           >
             {stripeError.message}
           </Text>
-        )}
+        )} */}
 
-        {/* Action button */}
-        {!hasStripeAccount ? (
+      {/* Action button */}
+      {/* {!hasStripeAccount ? (
           <Button
             title={t("org.profile.stripeConnect")}
             style={{ marginTop: spacing.md }}
@@ -377,14 +385,19 @@ export default function OrgProfileScreen() {
               </>
             )}
           </Pressable>
-        )}
-      </View>
+        )} */}
+      {/* </View> */}
 
       {/* Domains section */}
       <View
         style={[
           styles.section,
-          { backgroundColor: theme.surfaceAlt, borderColor: theme.border },
+          {
+            backgroundColor: theme.surfaceAlt,
+            borderColor: theme.border,
+            width: theme.isTablet ? "80%" : "100%",
+            alignSelf: theme.isTablet ? "center" : "flex-start",
+          },
         ]}
       >
         <View style={styles.stripeHeader}>
@@ -428,7 +441,11 @@ export default function OrgProfileScreen() {
 
       <Button
         title={t("org.actions.save")}
-        style={{ marginTop: spacing.sm }}
+        style={{
+          marginTop: spacing.sm,
+          width: theme.isTablet ? "80%" : "100%",
+          alignSelf: theme.isTablet ? "center" : "flex-start",
+        }}
         onPress={handleSubmit(onSubmit)}
         disabled={isPending}
       />

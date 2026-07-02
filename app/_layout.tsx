@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useColorScheme, View, Text, ActivityIndicator } from "react-native";
+import { View, Text, ActivityIndicator } from "react-native";
 import { Slot, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { I18nextProvider, useTranslation } from "react-i18next";
@@ -53,7 +53,6 @@ function useProtectedRoute() {
 //                  becomes false → bootstrap exits cleanly.
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
   const dispatch = useAppDispatch();
 
   const { isAuthenticated, isLoading: authLoading, user: authUser } = useAppSelector(
@@ -201,7 +200,7 @@ function RootLayoutNav() {
 
   return (
     <>
-      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+      <StatusBar style={theme.scheme === "dark" ? "light" : "dark"} />
       <Slot />
     </>
   );

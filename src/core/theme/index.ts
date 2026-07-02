@@ -65,7 +65,7 @@ export const typography = {
   h1: { fontSize: 26, lineHeight: 32, fontWeight: "700" as const },
   h2: { fontSize: 20, lineHeight: 26, fontWeight: "700" as const },
   h3: { fontSize: 17, lineHeight: 22, fontWeight: "600" as const },
-  body: { fontSize: 15, lineHeight: 22, fontWeight: "400" as const },
+  body: { fontSize: 13, lineHeight: 22, fontWeight: "400" as const },
   bodySm: { fontSize: 13, lineHeight: 18, fontWeight: "400" as const },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: "500" as const },
   button: { fontSize: 15, lineHeight: 20, fontWeight: "600" as const },
