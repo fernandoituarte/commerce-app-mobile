@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ITEM_STATUS_TONE } from "../../constants/pos";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import type { POSOrderItem } from "../../mocks/pos";
 
 interface OrderItemRowProps {
@@ -29,7 +29,7 @@ export function OrderItemRow({ item, onIncrease, onDecrease }: OrderItemRowProps
         <View style={[styles.dot, { backgroundColor: dotColor }]} />
 
         <View style={styles.info}>
-          <Text style={[typography.body, { color: theme.text, fontWeight: "500" }]} numberOfLines={1}>
+          <Text style={[typography.body, { color: theme.text, fontFamily: fonts.medium }]} numberOfLines={1}>
             {item.name}
           </Text>
           {item.note ? (
@@ -52,7 +52,7 @@ export function OrderItemRow({ item, onIncrease, onDecrease }: OrderItemRowProps
           >
             <Ionicons name="remove" size={14} color={theme.text} />
           </Pressable>
-          <Text style={[typography.body, { color: theme.text, fontWeight: "700", minWidth: 22, textAlign: "center" }]}>
+          <Text style={[typography.body, { color: theme.text, fontFamily: fonts.bold, minWidth: 22, textAlign: "center" }]}>
             {item.qty}
           </Text>
           <Pressable
@@ -69,7 +69,7 @@ export function OrderItemRow({ item, onIncrease, onDecrease }: OrderItemRowProps
         </View>
 
         {/* Total */}
-        <Text style={[typography.body, { color: theme.text, fontWeight: "600", minWidth: 52, textAlign: "right" }]}>
+        <Text style={[typography.body, { color: theme.text, fontFamily: fonts.semiBold, minWidth: 52, textAlign: "right" }]}>
           ${total}
         </Text>
       </View>

@@ -21,6 +21,8 @@ import { CreatePaymentMethodModal } from "@/features/payment-methods/components/
 import { EditPaymentMethodModal } from "@/features/payment-methods/components/edit-payment-method-modal";
 import { DeletePaymentMethodDialog } from "@/features/payment-methods/components/delete-payment-method-dialog";
 import { RestorePaymentMethodDialog } from "@/features/payment-methods/components/restore-payment-method-dialog";
+import { View } from "react-native";
+import { useTheme } from "@/core/theme/useTheme";
 
 // ─── Constants ────────────────────────────────────────────────────
 
@@ -31,14 +33,18 @@ const LIMIT = 20;
 export default function PaymentMethodsScreen() {
   const { t } = useTranslation();
   const { canWrite } = useSubscriptionAccess();
-
+  const theme = useTheme();
   const [query, setQuery] = useState("");
   const [withDeleted, setWithDeleted] = useState(false);
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
   const [editItem, setEditItem] = useState<PaymentMethod | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<PaymentMethod | null>(null);
-  const [pendingRestore, setPendingRestore] = useState<PaymentMethod | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<PaymentMethod | null>(
+    null,
+  );
+  const [pendingRestore, setPendingRestore] = useState<PaymentMethod | null>(
+    null,
+  );
 
   useEffect(() => {
     setPage(1);
@@ -80,56 +86,67 @@ export default function PaymentMethodsScreen() {
 
   return (
     <OrgShell title={t("org.payment.title")} scrollable={false} padded={false}>
-      {/* ── Filters ─────────────────────────────────────────────── */}
-      <PaymentMethodsFilters
-        query={query}
-        onQueryChange={setQuery}
-        withDeleted={withDeleted}
-        onToggleDeleted={() => setWithDeleted((v) => !v)}
-      />
+      <View
+        style={{
+          flex: 1,
+          width: theme.isTablet ? "90%" : "100%",
+          alignSelf: "center",
+        }}
+      >
+        {/* ── Filters ─────────────────────────────────────────────── */}
+        <PaymentMethodsFilters
+          query={query}
+          onQueryChange={setQuery}
+          withDeleted={withDeleted}
+          onToggleDeleted={() => setWithDeleted((v) => !v)}
+        />
 
-      {/* ── List ────────────────────────────────────────────────── */}
-      <PaymentMethodsList
-        data={data}
-        isLoading={isLoading}
-        page={page}
-        onPageChange={setPage}
-        onEdit={setEditItem}
-        onDelete={setPendingDelete}
-        onRestore={setPendingRestore}
-        onCreatePress={() => setCreateOpen(true)}
-        canWrite={canWrite}
-      />
+        {/* ── List ────────────────────────────────────────────────── */}
+        <PaymentMethodsList
+          data={data}
+          isLoading={isLoading}
+          page={page}
+          onPageChange={setPage}
+          onEdit={setEditItem}
+          onDelete={setPendingDelete}
+          onRestore={setPendingRestore}
+          onCreatePress={() => setCreateOpen(true)}
+          canWrite={canWrite}
+        />
 
-      <FloatingAction onPress={() => setCreateOpen(true)} disabled={!canWrite} />
+        <FloatingAction
+          onPress={() => setCreateOpen(true)}
+          disabled={!canWrite}
+        />
 
-      {/* ── Create modal ─────────────────────────────────────────── */}
-      <CreatePaymentMethodModal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        onSubmit={handleCreate}
-      />
+        {/* ── Create modal ─────────────────────────────────────────── */}
+        <CreatePaymentMethodModal
+          open={createOpen}
+          onClose={() => setCreateOpen(false)}
+          onSubmit={handleCreate}
+        />
 
-      {/* ── Edit modal ───────────────────────────────────────────── */}
-      <EditPaymentMethodModal
-        item={editItem}
-        onClose={() => setEditItem(null)}
-        onSubmit={handleUpdate}
-      />
+        {/* ── Edit modal ───────────────────────────────────────────── */}
+        <EditPaymentMethodModal
+          item={editItem}
+          onClose={() => setEditItem(null)}
+          onSubmit={handleUpdate}
+        />
 
-      {/* ── Delete confirmation ──────────────────────────────────── */}
-      <DeletePaymentMethodDialog
-        item={pendingDelete}
-        onClose={() => setPendingDelete(null)}
-        onConfirm={handleDelete}
-      />
+        {/* ── Delete confirmation ──────────────────────────────────── */}
+        <DeletePaymentMethodDialog
+          item={pendingDelete}
+          onClose={() => setPendingDelete(null)}
+          onConfirm={handleDelete}
+        />
 
-      {/* ── Restore confirmation ─────────────────────────────────── */}
-      <RestorePaymentMethodDialog
-        item={pendingRestore}
-        onClose={() => setPendingRestore(null)}
-        onConfirm={handleRestore}
-      />
+        {/* ── Restore confirmation ─────────────────────────────────── */}
+        <RestorePaymentMethodDialog
+          item={pendingRestore}
+          onClose={() => setPendingRestore(null)}
+          onConfirm={handleRestore}
+        />
+      </View>
     </OrgShell>
   );
 }

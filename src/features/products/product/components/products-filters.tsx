@@ -1,18 +1,18 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { FilterChips, SearchBar } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { Select, SearchBar } from "@/shared/components/ui";
+import { spacing, useTheme } from "@/core/theme";
 import { useGetCategories } from "@/features/products/category/hooks";
+import type { ProductStatusFilter } from "../types";
 
 interface ProductsFiltersProps {
   query: string;
   onQueryChange: (q: string) => void;
   categoryFilter: string;
   onCategoryChange: (id: string) => void;
-  withDeleted: boolean;
-  onWithDeletedChange: (v: boolean) => void;
+  statusFilter: ProductStatusFilter;
+  onStatusChange: (value: ProductStatusFilter) => void;
 }
 
 export function ProductsFilters({
@@ -20,16 +20,24 @@ export function ProductsFilters({
   onQueryChange,
   categoryFilter,
   onCategoryChange,
-  withDeleted,
-  onWithDeletedChange,
+  statusFilter,
+  onStatusChange,
 }: ProductsFiltersProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { data } = useGetCategories({ limit: 100 });
 
-  const chips = [
-    { key: "", label: t("org.products.categories.all") },
-    ...(data?.items.map((c) => ({ key: c.id, label: c.name })) ?? []),
+  const categoryOptions = [
+    { value: "", label: t("org.products.categories.all") },
+    ...(data?.items.map((c) => ({ value: c.id, label: c.name })) ?? []),
+  ];
+
+  const statusOptions = [
+    { value: "", label: t("org.products.categories.all") },
+    { value: "AVAILABLE", label: t("org.products.available") },
+    { value: "UNAVAILABLE", label: t("org.products.unavailable") },
+    { value: "OUT_OF_STOCK", label: t("org.products.outOfStock") },
+    { value: "DELETED", label: t("org.products.deletedFilter") },
   ];
 
   return (
@@ -43,32 +51,20 @@ export function ProductsFilters({
           />
         </View>
       </View>
-      <Pressable
-        onPress={() => onWithDeletedChange(!withDeleted)}
-        style={[
-          styles.deletedToggle,
-          { borderColor: theme.border },
-          withDeleted && {
-            backgroundColor: theme.primarySoft,
-            borderColor: theme.primary,
-          },
-        ]}
-      >
-        <Ionicons
-          name={withDeleted ? "eye-outline" : "eye-off-outline"}
-          size={14}
-          color={withDeleted ? theme.primary : theme.textMuted}
+      <View style={styles.selects}>
+        <Select
+          label={t("org.products.category")}
+          value={categoryFilter}
+          options={categoryOptions}
+          onChange={onCategoryChange}
         />
-        <Text
-          style={[
-            typography.caption,
-            { color: withDeleted ? theme.primary : theme.textMuted },
-          ]}
-        >
-          {t("org.products.showDeleted")}
-        </Text>
-      </Pressable>
-      <FilterChips chips={chips} selected={categoryFilter} onSelect={onCategoryChange} />
+        <Select
+          label={t("org.products.availability")}
+          value={statusFilter}
+          options={statusOptions}
+          onChange={(v) => onStatusChange(v as ProductStatusFilter)}
+        />
+      </View>
     </View>
   );
 }
@@ -82,14 +78,5 @@ const styles = StyleSheet.create({
   },
   top: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   searchWrap: { flex: 1 },
-  deletedToggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
+  selects: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
 });

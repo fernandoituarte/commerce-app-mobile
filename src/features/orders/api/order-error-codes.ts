@@ -1,0 +1,3 @@
+export const ORDER_ERROR_CODES = {
+  SLOT_CAPACITY_EXCEEDED: "SLOT_CAPACITY_EXCEEDED",
+} as const;

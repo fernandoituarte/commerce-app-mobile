@@ -16,6 +16,10 @@ const envSchema = z.object({
     (v) => (v === "" ? undefined : v),
     z.string().url("EXPO_PUBLIC_SUBSCRIPTION_URL must be a valid URL").optional(),
   ),
+  EXPO_PUBLIC_MAPBOX_TOKEN: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().optional(),
+  ),
 });
 
 // ─── Parse ────────────────────────────────────────────────────────
@@ -29,6 +33,7 @@ const result = envSchema.safeParse({
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
   EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
   EXPO_PUBLIC_SUBSCRIPTION_URL: process.env.EXPO_PUBLIC_SUBSCRIPTION_URL,
+  EXPO_PUBLIC_MAPBOX_TOKEN: process.env.EXPO_PUBLIC_MAPBOX_TOKEN,
 });
 
 if (!result.success) {
@@ -58,6 +63,9 @@ export const env = {
 
   /** Subscription management web URL (undefined until the page is live) */
   SUBSCRIPTION_URL: parsed.EXPO_PUBLIC_SUBSCRIPTION_URL,
+
+  /** Mapbox access token for address autocomplete (undefined disables the feature) */
+  MAPBOX_TOKEN: parsed.EXPO_PUBLIC_MAPBOX_TOKEN,
 
   /** true when APP_ENV === "development" */
   isDev: parsed.EXPO_PUBLIC_APP_ENV === "development",

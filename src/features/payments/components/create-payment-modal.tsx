@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { FormModal, Input } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import { useCreateManualPayment } from "../hooks";
 import { useGetPaymentMethods } from "@/features/payment-methods/hooks";
 import { Currency } from "../types";
@@ -115,7 +115,7 @@ export function CreatePaymentModal({ open, onClose }: CreatePaymentModalProps) {
                 typography.bodySm,
                 {
                   color: form.currency === c ? theme.primary : theme.text,
-                  fontWeight: form.currency === c ? "600" : "400",
+                  fontFamily: form.currency === c ? fonts.semiBold : fonts.medium,
                 },
               ]}
             >

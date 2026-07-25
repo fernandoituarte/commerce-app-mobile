@@ -104,6 +104,10 @@ export interface CancelPaymentDto {
   failureReason: FailureReason;
 }
 
+export interface UpdatePaymentDto {
+  paymentMethodId: string;
+}
+
 // ─── Filters ─────────────────────────────────────────────────────
 
 export interface PaymentsFilters {

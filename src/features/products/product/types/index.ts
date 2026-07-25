@@ -58,10 +58,20 @@ export interface Ingredient {
   quantity: number;
 }
 
+export type ProductSortField = "name" | "price" | "stock" | "createdAt";
+export type SortOrder = "ASC" | "DESC";
+
+export type ProductStatusFilter = "" | "AVAILABLE" | "UNAVAILABLE" | "OUT_OF_STOCK" | "DELETED";
+
 export interface ProductsFilters extends PaginationParams {
   ingredient?: string;
   tag?: string;
   category?: string;
+  availability?: "AVAILABLE" | "UNAVAILABLE" | "OUT_OF_STOCK";
+  isActive?: boolean;
+  onlyDeleted?: boolean;
+  sortBy?: ProductSortField;
+  sortOrder?: SortOrder;
 }
 
 export interface ProductPayload {
@@ -86,4 +96,5 @@ export interface ProductPayload {
   reservedStock?: number;
   lowStockThreshold?: number;
   trackStock?: boolean;
+  isActive?: boolean;
 }

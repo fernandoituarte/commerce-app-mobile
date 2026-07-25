@@ -58,6 +58,22 @@ export default function POSScreen() {
 
   // ── Tablet: 3-column layout ──────────────────────────────────────
   if (theme.isTablet) {
+    // Payment takes over the full screen instead of being squeezed into
+    // the right column — it needs the room (numpad, methods, payment list).
+    if (rightPanel === "payment") {
+      return (
+        <SafeAreaView edges={["top", "left", "right"]} style={[styles.root, { backgroundColor: theme.bg }]}>
+          <PaymentPanel
+            orderId={selectedOrderId}
+            canWrite={canWrite}
+            onClose={handleClosePayment}
+            onOrderClosed={handleOrderClosed}
+          />
+          <PosTopBar />
+        </SafeAreaView>
+      );
+    }
+
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={[styles.root, { backgroundColor: theme.bg }]}>
         <PosThreeCol
@@ -78,20 +94,13 @@ export default function POSScreen() {
             />
           }
           right={
-            rightPanel === "payment" ? (
-              <PaymentPanel
-                orderId={selectedOrderId}
-                canWrite={canWrite}
-                onClose={handleClosePayment}
-                setSelectedOrderId={setSelectedOrderId}
-              />
-            ) : (
+            selectedOrderId ? (
               <ProductsPanel
                 selectedOrderId={selectedOrderId}
                 canWrite={canWrite}
                 onAddToOrder={handleAddToOrder}
               />
-            )
+            ) : null
           }
         />
         <PosTopBar />
@@ -126,6 +135,7 @@ export default function POSScreen() {
             orderId={selectedOrderId}
             canWrite={canWrite}
             onClose={handleClosePayment}
+            onOrderClosed={handleOrderClosed}
           />
         )}
 
@@ -138,7 +148,7 @@ export default function POSScreen() {
         )}
       </View>
 
-      {rightPanel !== "payment" && activeTab !== "orders" && (
+      {/* {rightPanel !== "payment" && activeTab !== "orders" && (
         <PosBottomNav
           activeTab={activeTab}
           onTabChange={(tab) => {
@@ -146,12 +156,12 @@ export default function POSScreen() {
             if (tab !== "detail") setRightPanel("products");
           }}
         />
-      )}
+      )} */}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { flex: 1, paddingBottom: 40 },
+  content: { flex: 1, paddingBottom: 20 },
 });

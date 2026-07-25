@@ -18,6 +18,12 @@ export enum VoidReason {
   OTHER            = "OTHER",
 }
 
+export enum OrderType {
+  DINE_IN = "DINE_IN",
+  TAKEAWAY = "TAKEAWAY",
+  DELIVERY = "DELIVERY",
+}
+
 export interface Order {
   id: string;
   organizationId: string;
@@ -26,11 +32,20 @@ export interface Order {
   currency: string;
   subtotal: number;
   total: number;
+  customerId?: string | null;
   customerName?: string;
+  customerPhone?: string | null;
+  customerAddress?: string | null;
+  customerEmail?: string | null;
   orderNumber: number;
+  orderType: OrderType;
+  tableId?: string | null;
+  partySize?: number | null;
   paymentStatus: string;
   voidReason?: VoidReason | null;
   voidReasonDetails?: string | null;
+  /** ISO datetime. Null means "as soon as possible" (unscheduled). */
+  scheduledFor?: string | null;
   items: OrderItem[];
   createdAt: Date;
   updatedAt: Date;
@@ -46,6 +61,8 @@ export interface OrderItem {
   status: OrderItemStatus;
   extras: OrderItemExtra[];
   removedIngredients: OrderItemRemovedIngredient[];
+  /** Backend snapshot from the product's category at the time the item was added. */
+  countsTowardKitchenCapacity: boolean;
 }
 
 export interface OrderItemExtra {
@@ -66,12 +83,23 @@ export interface OrderItemRemovedIngredient {
 }
 
 export interface CreatePosOrderDto {
+  customerId?: string;
   customerName?: string;
+  customerPhone?: string;
+  customerAddress?: string;
+  customerEmail?: string;
+  orderType?: OrderType;
+  tableId?: string;
+  partySize?: number;
+  /** ISO datetime. Omit for an unscheduled ("now") order. */
+  scheduledFor?: string;
 }
 
 export interface CreateOrderDto {
   customerName?: string;
   items: CreateOrderItemDto[];
+  /** ISO datetime. Omit for an unscheduled ("now") order. */
+  scheduledFor?: string;
 }
 
 export interface CreateOrderItemDto {
@@ -97,9 +125,22 @@ export interface CreateOrderItemRemovedIngredientDto {
 
 export interface UpdateOrderDto {
   status?: string;
+  customerId?: string;
   customerName?: string;
+  customerPhone?: string;
+  customerAddress?: string;
+  customerEmail?: string;
   voidReason?: VoidReason;
   voidReasonDetails?: string;
+  /** ISO datetime, or null to clear scheduling back to "as soon as possible". */
+  scheduledFor?: string | null;
+}
+
+export interface AvailableSlot {
+  /** ISO datetime for this slot's start. */
+  time: string;
+  remainingCapacity: number;
+  isFull: boolean;
 }
 
 export interface UpdateOrderItemQuantityDto {

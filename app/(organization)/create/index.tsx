@@ -1,18 +1,16 @@
-import React from "react";
-import { View, Text, Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import React, { useEffect, useRef, useState } from "react";
+import { View, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { OrgShell } from "@/shared/components/OrgShell";
-import { Avatar, Button, Input } from "@/shared/components/ui";
+import { Button, Input } from "@/shared/components/ui";
 import { spacing, typography, useTheme } from "@/core/theme";
-import {
-  useCreateOrganization,
-  useUpdateOrganization,
-} from "@/features/organization/hooks/useOrganization";
+import { useCreateOrganization } from "@/features/organization/hooks/useOrganization";
 import { orgProfileSchema } from "@/features/organization/validations";
+import { OrgLogoUploader } from "@/features/organization/components/org-logo-uploader";
+import { mediaService } from "@/features/media/api/media.service";
 import { styles } from "../profile";
 import { useRouter } from "expo-router";
 
@@ -24,6 +22,32 @@ export default function OrgProfileScreen() {
   const router = useRouter();
 
   const { mutate: createOrg, isPending } = useCreateOrganization();
+
+  const [logoUrl, setLogoUrl] = useState("");
+  const [logoKey, setLogoKey] = useState("");
+
+  const logoKeyRef = useRef("");
+  const savedKeyRef = useRef("");
+  logoKeyRef.current = logoKey;
+
+  // If the user abandons creation, delete any uploaded-but-never-submitted image.
+  useEffect(() => {
+    return () => {
+      const k = logoKeyRef.current;
+      if (k && k !== savedKeyRef.current) {
+        mediaService.delete(k).catch(() => {});
+      }
+    };
+  }, []);
+
+  // No org exists yet—keep the URL in state for the create payload.
+  // If the user picks a second image, the first intermediate upload is
+  // deleted immediately since it was never tied to any org record.
+  function handleLogoChange(url: string, key: string) {
+    if (logoKey) mediaService.delete(logoKey).catch(() => {});
+    setLogoUrl(url);
+    setLogoKey(key);
+  }
 
   const {
     control,
@@ -43,9 +67,15 @@ export default function OrgProfileScreen() {
   const orgName = watch("name");
 
   function onSubmit(values: OrgProfileForm) {
-    createOrg(values, {
-      onSuccess: () => router.replace("/(organization)/profile"),
-    });
+    createOrg(
+      { ...values, ...(logoUrl ? { logoUrl } : {}) },
+      {
+        onSuccess: () => {
+          savedKeyRef.current = logoKey;
+          router.replace("/(organization)/profile");
+        },
+      },
+    );
   }
 
   return (
@@ -63,20 +93,11 @@ export default function OrgProfileScreen() {
         ]}
       >
         <View style={[styles.logoRow]}>
-          <View style={styles.logoWrap}>
-            <Avatar name={orgName} size="xl" />
-            <Pressable
-              style={({ pressed }) => [
-                styles.cameraBtn,
-                { backgroundColor: theme.primary, borderColor: theme.bg },
-                pressed && { opacity: 0.8 },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={t("org.profile.changeLogo")}
-            >
-              <Ionicons name="camera" size={14} color="#fff" />
-            </Pressable>
-          </View>
+          <OrgLogoUploader
+            logoUrl={logoUrl}
+            name={orgName}
+            onLogoChange={handleLogoChange}
+          />
           <View style={styles.logoMeta}>
             <Text style={[typography.h3, { color: theme.text }]}>
               {orgName}

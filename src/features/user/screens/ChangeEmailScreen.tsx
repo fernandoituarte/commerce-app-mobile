@@ -4,7 +4,7 @@ import { useForm, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useChangeEmail } from "../hooks";
 import { Button, Input } from "../../../shared/components";
-import { colors } from "../../../core/theme";
+import { colors, fonts } from "../../../core/theme";
 import type { ChangeEmailRequest } from "../types";
 
 export function ChangeEmailScreen() {
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.text.light,
     marginBottom: 8,
   },

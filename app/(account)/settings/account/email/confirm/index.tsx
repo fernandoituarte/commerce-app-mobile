@@ -8,7 +8,7 @@ import {
   ScreenContainer,
   ScreenHeader,
 } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { radius, spacing, typography, useTheme, fonts } from "@/core/theme";
 import { useConfirmEmailChange } from "@/features/user/hooks/useUser";
 
 export default function EmailConfirmScreen() {
@@ -97,6 +97,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 28,
     letterSpacing: 8,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
   },
 });

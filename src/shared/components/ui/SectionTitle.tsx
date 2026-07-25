@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { spacing, typography, useTheme } from "../../../core/theme";
+import { fonts, spacing, typography, useTheme } from "../../../core/theme";
 
 interface SectionTitleProps {
   title: string;
@@ -15,7 +15,7 @@ export function SectionTitle({ title, actionLabel, onAction }: SectionTitleProps
       <Text style={[typography.h3, { color: t.text, flex: 1 }]}>{title}</Text>
       {actionLabel && onAction ? (
         <Pressable onPress={onAction} hitSlop={8}>
-          <Text style={[typography.bodySm, { color: t.primary, fontWeight: "600" }]}>
+          <Text style={[typography.bodySm, { color: t.primary, fontFamily: fonts.semiBold }]}>
             {actionLabel}
           </Text>
         </Pressable>

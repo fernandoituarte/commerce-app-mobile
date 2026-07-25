@@ -3,7 +3,7 @@ import { Dimensions, FlatList, Image as RNImage, Pressable, StyleSheet, Text, Vi
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { Badge, EmptyState } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import type { Product, Products } from "../types";
 
 interface ProductsTableProps {
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   imgWrap: { height: 100, alignItems: "center", justifyContent: "center" },
   colorBar: { position: "absolute", bottom: 0, left: 0, right: 0, height: 3 },
   overlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
-  overlayLabel: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  overlayLabel: { color: "#fff", fontSize: 11, fontFamily: fonts.bold },
   cardAction: { position: "absolute", top: 6, right: 6, backgroundColor: "rgba(255,255,255,0.85)", borderRadius: radius.sm, padding: 4 },
   cardBody: { padding: spacing.sm, gap: 4 },
   cardRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },

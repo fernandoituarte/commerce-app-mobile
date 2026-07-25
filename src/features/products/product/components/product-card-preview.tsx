@@ -1,8 +1,8 @@
 import React from "react";
-import { Image as RNImage, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { ProductCard } from "@/features/pos/components/cards/ProductCard";
+import type { Product } from "@/features/products/product/types";
 
 interface ProductCardPreviewProps {
   name: string;
@@ -13,6 +13,7 @@ interface ProductCardPreviewProps {
   textColor: string;
   highlight: boolean;
   categoryName: string;
+  availability?: string;
 }
 
 export function ProductCardPreview({
@@ -22,75 +23,29 @@ export function ProductCardPreview({
   badge,
   backgroundColor,
   textColor,
-  highlight,
-  categoryName,
+  availability = "AVAILABLE",
 }: ProductCardPreviewProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
+
+  const mockProduct: Product = {
+    id: "__preview__",
+    name: name || t("org.products.name"),
+    price: parseFloat(price || "0"),
+    stock: 0,
+    availability,
+    isActive: true,
+    deletedAt: null,
+    ui: { backgroundColor, textColor, badge },
+    image: { url: imageUrl || null, key: null },
+    category: null,
+    tags: [],
+    ingredients: [],
+    extras: [],
+  };
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: theme.surfaceAlt, borderColor: backgroundColor },
-      ]}
-    >
-      <View style={[styles.img, { backgroundColor }]}>
-        {imageUrl ? (
-          <RNImage source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-        ) : (
-          <Ionicons name="fast-food-outline" size={22} color={textColor} />
-        )}
-        {badge ? (
-          <View style={[styles.badge, { backgroundColor: `${textColor}33` }]}>
-            <Text style={[typography.caption, { color: textColor, fontWeight: "600" }]}>
-              {badge}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View style={styles.body}>
-        <Text style={[typography.body, { color: theme.text }]} numberOfLines={1}>
-          {name || t("org.products.name")}
-        </Text>
-        <Text style={[typography.h3, { color: theme.primary }]}>
-          ${parseFloat(price || "0").toFixed(2)}
-        </Text>
-        {categoryName ? (
-          <Text style={[typography.caption, { color: theme.textMuted }]}>{categoryName}</Text>
-        ) : null}
-      </View>
-
-      {highlight ? (
-        <Ionicons
-          name="star"
-          size={16}
-          color={backgroundColor}
-          style={{ marginRight: spacing.sm }}
-        />
-      ) : null}
+    <View style={{ width: 130, height: 120, alignSelf: "center" }}>
+      <ProductCard product={mockProduct} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: radius.lg,
-    borderWidth: 2,
-    overflow: "hidden",
-    marginBottom: spacing.md,
-  },
-  img: { width: 72, height: 72, alignItems: "center", justifyContent: "center" },
-  badge: {
-    position: "absolute",
-    bottom: 4,
-    left: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-  },
-  body: { flex: 1, padding: spacing.sm, gap: 2 },
-});

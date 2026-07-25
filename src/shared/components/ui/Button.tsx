@@ -8,7 +8,7 @@ import {
   type ViewStyle,
   type TextStyle,
 } from "react-native";
-import { colors } from "../../../core/theme";
+import { colors, fonts } from "../../../core/theme";
 
 // ─── Props ────────────────────────────────────────────────────────
 
@@ -105,6 +105,6 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   text: {
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
   },
 });

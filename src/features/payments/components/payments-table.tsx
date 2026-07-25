@@ -3,7 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import { PaymentStatusBadge } from "./payment-status-badge";
 import { PaymentProviderBadge } from "./payment-provider-badge";
 import { PaymentStatus } from "../types";
@@ -11,7 +11,7 @@ import type { Payment, PaymentsResponse } from "../types";
 
 // ─── Constants ────────────────────────────────────────────────────
 
-const CANCELLABLE = new Set<PaymentStatus>([
+const EDITABLE = new Set<PaymentStatus>([
   PaymentStatus.PENDING,
   PaymentStatus.COMPLETED,
 ]);
@@ -29,7 +29,7 @@ interface PaymentsTableProps {
   isLoading: boolean;
   page: number;
   onPageChange: (p: number) => void;
-  onCancel: (item: Payment) => void;
+  onEdit: (item: Payment) => void;
   canWrite?: boolean;
 }
 
@@ -38,16 +38,17 @@ export function PaymentsTable({
   isLoading,
   page,
   onPageChange,
-  onCancel,
+  onEdit,
   canWrite = true,
 }: PaymentsTableProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
 
   const fmtDate = (d: Date) =>
-    new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(
-      new Date(d),
-    );
+    new Intl.DateTimeFormat(i18n.language, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(d));
 
   if (!isLoading && (!data || data.items.length === 0)) {
     return (
@@ -100,7 +101,10 @@ export function PaymentsTable({
           <View style={styles.cardTop}>
             <View style={styles.cardLeft}>
               <Text
-                style={[typography.body, { color: theme.text, fontWeight: "600" }]}
+                style={[
+                  typography.body,
+                  { color: theme.text, fontFamily: fonts.semiBold },
+                ]}
               >
                 {fmtAmount(item.amount, item.currency)}
               </Text>
@@ -113,32 +117,43 @@ export function PaymentsTable({
 
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
-          {/* Bottom row: provider, date, cancel action */}
+          {/* Bottom row: provider, date, edit action */}
           <View style={styles.cardBottom}>
-            <PaymentProviderBadge
-              provider={item.provider}
-              methodName={item.paymentMethodName}
-            />
-            <Text style={[typography.caption, { color: theme.textMuted }]}>
+            <View style={styles.providerSlot}>
+              <PaymentProviderBadge
+                provider={item.provider}
+                methodName={item.paymentMethodName}
+              />
+            </View>
+            <Text
+              style={[
+                styles.dateText,
+                typography.caption,
+                { color: theme.textMuted },
+              ]}
+              numberOfLines={1}
+            >
               {fmtDate(item.paidAt ?? item.createdAt)}
             </Text>
-            {CANCELLABLE.has(item.status) && (
-              <Pressable
-                hitSlop={8}
-                disabled={!canWrite}
-                onPress={canWrite ? () => onCancel(item) : undefined}
-                style={({ pressed }) => [
-                  pressed && canWrite && { opacity: 0.5 },
-                  !canWrite && { opacity: 0.4 },
-                ]}
-              >
-                <Ionicons
-                  name="close-circle-outline"
-                  size={20}
-                  color={theme.danger}
-                />
-              </Pressable>
-            )}
+            <View style={styles.actionSlot}>
+              {EDITABLE.has(item.status) && (
+                <Pressable
+                  hitSlop={8}
+                  disabled={!canWrite}
+                  onPress={canWrite ? () => onEdit(item) : undefined}
+                  style={({ pressed }) => [
+                    pressed && canWrite && { opacity: 0.5 },
+                    !canWrite && { opacity: 0.4 },
+                  ]}
+                >
+                  <Ionicons
+                    name="pencil-outline"
+                    size={17}
+                    color={theme.primary}
+                  />
+                </Pressable>
+              )}
+            </View>
           </View>
         </View>
       )}
@@ -165,9 +180,11 @@ const styles = StyleSheet.create({
   cardBottom: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: spacing.sm,
   },
+  providerSlot: { flex: 1, minWidth: 0 },
+  dateText: { flexShrink: 0, textAlign: "right" },
+  actionSlot: { width: 25, alignItems: "flex-end" },
   pagination: {
     flexDirection: "row",
     alignItems: "center",

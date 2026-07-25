@@ -20,7 +20,7 @@ import {
   Input,
   SearchBar,
 } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { radius, spacing, typography, useTheme, fonts } from "@/core/theme";
 import {
   useCreateCategory,
   useDeleteCategory,
@@ -61,6 +61,7 @@ const DEFAULT_FORM = {
   badge: "",
   highlight: false,
   sortOrder: 0,
+  countsTowardKitchenCapacity: true,
 };
 
 const LIMIT = 20;
@@ -116,6 +117,7 @@ export default function CategoriesScreen() {
       badge: cat.ui?.badge ?? "",
       highlight: cat.ui?.highlight ?? false,
       sortOrder: cat.ui?.sortOrder ?? 0,
+      countsTowardKitchenCapacity: cat.countsTowardKitchenCapacity ?? true,
     });
     setEditCategory(cat);
   };
@@ -129,6 +131,7 @@ export default function CategoriesScreen() {
     const payload = {
       name: form.name,
       description: form.description,
+      countsTowardKitchenCapacity: form.countsTowardKitchenCapacity,
       ui: {
         backgroundColor: form.backgroundColor,
         textColor: form.textColor,
@@ -168,195 +171,207 @@ export default function CategoriesScreen() {
       scrollable={false}
       padded={false}
     >
-      {/* ── Search + deleted toggle ─────────────────────────────── */}
-      <View style={[styles.bar, { borderBottomColor: theme.border }]}>
-        <SearchBar
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t("org.categories.search")}
-        />
-        <Pressable
-          onPress={() => setWithDeleted((v) => !v)}
-          style={[
-            styles.deletedToggle,
-            { borderColor: theme.border },
-            withDeleted && {
-              backgroundColor: theme.primarySoft,
-              borderColor: theme.primary,
-            },
-          ]}
-        >
-          <Ionicons
-            name={withDeleted ? "eye-outline" : "eye-off-outline"}
-            size={14}
-            color={withDeleted ? theme.primary : theme.textMuted}
+      <View
+        style={{
+          flex: 1,
+          width: theme.isTablet ? "90%" : "100%",
+          alignSelf: "center",
+        }}
+      >
+        {/* ── Search + deleted toggle ─────────────────────────────── */}
+        <View style={[styles.bar, { borderBottomColor: theme.border }]}>
+          <SearchBar
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t("org.categories.search")}
           />
-          <Text
+          <Pressable
+            onPress={() => setWithDeleted((v) => !v)}
             style={[
-              typography.caption,
-              { color: withDeleted ? theme.primary : theme.textMuted },
+              styles.deletedToggle,
+              { borderColor: theme.border },
+              withDeleted && {
+                backgroundColor: theme.primarySoft,
+                borderColor: theme.primary,
+              },
             ]}
           >
-            {t("org.categories.showDeleted")}
-          </Text>
-        </Pressable>
-      </View>
-
-      {/* ── List ────────────────────────────────────────────────── */}
-      {!isLoading && data && data.items.length > 0 ? (
-        <FlatList
-          data={data.items}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
-          ListFooterComponent={
-            data.totalPages > 1 ? (
-              <View style={styles.pagination}>
-                <Pressable
-                  disabled={page <= 1}
-                  onPress={() => setPage((p) => p - 1)}
-                  style={[styles.pageBtn, page <= 1 && { opacity: 0.4 }]}
-                >
-                  <Ionicons
-                    name="chevron-back"
-                    size={20}
-                    color={theme.primary}
-                  />
-                </Pressable>
-                <Text style={[typography.caption, { color: theme.textMuted }]}>
-                  {page} / {data.totalPages}
-                </Text>
-                <Pressable
-                  disabled={!data.hasMore}
-                  onPress={() => setPage((p) => p + 1)}
-                  style={[styles.pageBtn, !data.hasMore && { opacity: 0.4 }]}
-                >
-                  <Ionicons
-                    name="chevron-forward"
-                    size={20}
-                    color={theme.primary}
-                  />
-                </Pressable>
-              </View>
-            ) : null
-          }
-          renderItem={({ item }) => (
-            <Pressable
-              onPress={canWrite ? () => openEdit(item) : undefined}
-              style={({ pressed }) => [
-                styles.row,
-                {
-                  backgroundColor: theme.surfaceAlt,
-                  borderColor: theme.border,
-                },
-                !item.isActive && { opacity: 0.55 },
-                pressed && canWrite && { opacity: 0.75 },
+            <Ionicons
+              name={withDeleted ? "eye-outline" : "eye-off-outline"}
+              size={14}
+              color={withDeleted ? theme.primary : theme.textMuted}
+            />
+            <Text
+              style={[
+                typography.caption,
+                { color: withDeleted ? theme.primary : theme.textMuted },
               ]}
             >
-              {/* Color swatch */}
-              <View
-                style={[
-                  styles.swatch,
-                  {
-                    backgroundColor:
-                      item.ui?.backgroundColor || theme.primarySoft,
-                  },
-                ]}
-              />
+              {t("org.categories.showDeleted")}
+            </Text>
+          </Pressable>
+        </View>
 
-              {/* Info */}
-              <View style={styles.rowBody}>
-                <View style={styles.rowTop}>
-                  <Text
-                    style={[typography.body, { color: theme.text, flex: 1 }]}
-                    numberOfLines={1}
+        {/* ── List ────────────────────────────────────────────────── */}
+        {!isLoading && data && data.items.length > 0 ? (
+          <FlatList
+            data={data.items}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.list}
+            ListFooterComponent={
+              data.totalPages > 1 ? (
+                <View style={styles.pagination}>
+                  <Pressable
+                    disabled={page <= 1}
+                    onPress={() => setPage((p) => p - 1)}
+                    style={[styles.pageBtn, page <= 1 && { opacity: 0.4 }]}
                   >
-                    {item.name}
-                  </Text>
-                  {item.ui?.badge ? (
-                    <View
-                      style={[
-                        styles.badgeChip,
-                        { backgroundColor: item.ui.backgroundColor },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          typography.caption,
-                          { color: item.ui.textColor || "#fff" },
-                        ]}
-                      >
-                        {item.ui.badge}
-                      </Text>
-                    </View>
-                  ) : null}
-                  <Badge
-                    label={
-                      item.isActive
-                        ? t("org.categories.active")
-                        : t("org.categories.inactive")
-                    }
-                    tone={item.isActive ? "success" : "neutral"}
-                  />
-                </View>
-                {item.description ? (
+                    <Ionicons
+                      name="chevron-back"
+                      size={20}
+                      color={theme.primary}
+                    />
+                  </Pressable>
                   <Text
                     style={[typography.caption, { color: theme.textMuted }]}
-                    numberOfLines={1}
                   >
-                    {item.description}
+                    {page} / {data.totalPages}
                   </Text>
-                ) : null}
-              </View>
-
-              {/* Action */}
-              {item.deletedAt !== null ? (
-                <Pressable
-                  hitSlop={8}
-                  disabled={!canWrite}
-                  onPress={canWrite ? () => setPendingRestore(item) : undefined}
-                  style={({ pressed }) => [
-                    pressed && canWrite && { opacity: 0.5 },
-                    !canWrite && { opacity: 0.4 },
+                  <Pressable
+                    disabled={!data.hasMore}
+                    onPress={() => setPage((p) => p + 1)}
+                    style={[styles.pageBtn, !data.hasMore && { opacity: 0.4 }]}
+                  >
+                    <Ionicons
+                      name="chevron-forward"
+                      size={20}
+                      color={theme.primary}
+                    />
+                  </Pressable>
+                </View>
+              ) : null
+            }
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={canWrite ? () => openEdit(item) : undefined}
+                style={({ pressed }) => [
+                  styles.row,
+                  {
+                    backgroundColor: theme.surfaceAlt,
+                    borderColor: theme.border,
+                  },
+                  !item.isActive && { opacity: 0.55 },
+                  pressed && canWrite && { opacity: 0.75 },
+                ]}
+              >
+                {/* Color swatch */}
+                <View
+                  style={[
+                    styles.swatch,
+                    {
+                      backgroundColor:
+                        item.ui?.backgroundColor || theme.primarySoft,
+                    },
                   ]}
-                >
-                  <Ionicons
-                    name="refresh-outline"
-                    size={18}
-                    color={theme.primary}
-                  />
-                </Pressable>
-              ) : (
-                <Pressable
-                  hitSlop={8}
-                  disabled={!canWrite}
-                  onPress={canWrite ? () => setPendingDelete(item) : undefined}
-                  style={({ pressed }) => [
-                    pressed && canWrite && { opacity: 0.5 },
-                    !canWrite && { opacity: 0.4 },
-                  ]}
-                >
-                  <Ionicons
-                    name="trash-outline"
-                    size={16}
-                    color={theme.textMuted}
-                  />
-                </Pressable>
-              )}
-            </Pressable>
-          )}
-        />
-      ) : !isLoading ? (
-        <EmptyState
-          icon="grid-outline"
-          title={t("org.categories.empty")}
-          description={t("org.categories.emptyDescription")}
-          actionLabel={t("org.categories.create")}
-          onAction={openCreate}
-        />
-      ) : null}
+                />
 
+                {/* Info */}
+                <View style={styles.rowBody}>
+                  <View style={styles.rowTop}>
+                    <Text
+                      style={[typography.body, { color: theme.text, flex: 1 }]}
+                      numberOfLines={1}
+                    >
+                      {item.name}
+                    </Text>
+                    {item.ui?.badge ? (
+                      <View
+                        style={[
+                          styles.badgeChip,
+                          { backgroundColor: item.ui.backgroundColor },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            typography.caption,
+                            { color: item.ui.textColor || "#fff" },
+                          ]}
+                        >
+                          {item.ui.badge}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <Badge
+                      label={
+                        item.isActive
+                          ? t("org.categories.active")
+                          : t("org.categories.inactive")
+                      }
+                      tone={item.isActive ? "success" : "neutral"}
+                    />
+                  </View>
+                  {item.description ? (
+                    <Text
+                      style={[typography.caption, { color: theme.textMuted }]}
+                      numberOfLines={1}
+                    >
+                      {item.description}
+                    </Text>
+                  ) : null}
+                </View>
+
+                {/* Action */}
+                {item.deletedAt !== null ? (
+                  <Pressable
+                    hitSlop={8}
+                    disabled={!canWrite}
+                    onPress={
+                      canWrite ? () => setPendingRestore(item) : undefined
+                    }
+                    style={({ pressed }) => [
+                      pressed && canWrite && { opacity: 0.5 },
+                      !canWrite && { opacity: 0.4 },
+                    ]}
+                  >
+                    <Ionicons
+                      name="refresh-outline"
+                      size={18}
+                      color={theme.primary}
+                    />
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    hitSlop={8}
+                    disabled={!canWrite}
+                    onPress={
+                      canWrite ? () => setPendingDelete(item) : undefined
+                    }
+                    style={({ pressed }) => [
+                      pressed && canWrite && { opacity: 0.5 },
+                      !canWrite && { opacity: 0.4 },
+                    ]}
+                  >
+                    <Ionicons
+                      name="trash-outline"
+                      size={16}
+                      color={theme.textMuted}
+                    />
+                  </Pressable>
+                )}
+              </Pressable>
+            )}
+          />
+        ) : !isLoading ? (
+          <EmptyState
+            icon="grid-outline"
+            title={t("org.categories.empty")}
+            description={t("org.categories.emptyDescription")}
+            actionLabel={t("org.categories.create")}
+            onAction={openCreate}
+          />
+        ) : null}
+      </View>
       <FloatingAction onPress={openCreate} disabled={!canWrite} />
-
       {/* ── Create / Edit modal ─────────────────────────────────── */}
       <FormModal
         open={isModalOpen}
@@ -466,6 +481,23 @@ export default function CategoriesScreen() {
           />
         </View>
 
+        {/* Kitchen-capacity toggle */}
+        <View style={styles.toggleRow}>
+          <View style={styles.toggleLabel}>
+            <Text style={[typography.body, { color: theme.text }]}>
+              {t("org.categories.countsTowardKitchenCapacity")}
+            </Text>
+            <Text style={[typography.caption, { color: theme.textMuted }]}>
+              {t("org.categories.countsTowardKitchenCapacityHint")}
+            </Text>
+          </View>
+          <Switch
+            value={form.countsTowardKitchenCapacity}
+            onValueChange={setField("countsTowardKitchenCapacity")}
+            trackColor={{ false: theme.border, true: theme.primary }}
+          />
+        </View>
+
         <Input
           label={t("org.categories.sortOrder")}
           value={String(form.sortOrder)}
@@ -519,7 +551,7 @@ export default function CategoriesScreen() {
                 <Text
                   style={[
                     typography.caption,
-                    { color: form.textColor, fontWeight: "600" },
+                    { color: form.textColor, fontFamily: fonts.semiBold },
                   ]}
                 >
                   {form.badge}
@@ -532,7 +564,6 @@ export default function CategoriesScreen() {
           </View>
         </View>
       </FormModal>
-
       {/* ── Delete confirmation ─────────────────────────────────── */}
       <ConfirmDialog
         open={pendingDelete !== null}
@@ -546,7 +577,6 @@ export default function CategoriesScreen() {
         destructive
         onConfirm={handleDelete}
       />
-
       {/* ── Restore confirmation ────────────────────────────────── */}
       <ConfirmDialog
         open={pendingRestore !== null}

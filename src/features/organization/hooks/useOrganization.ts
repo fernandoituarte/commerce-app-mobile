@@ -58,6 +58,11 @@ export function useUpdateOrganization() {
       dispatch(setOrganization(response));
       queryClient.invalidateQueries({ queryKey: ["organization", "details"] });
       queryClient.invalidateQueries({ queryKey: ["organizations", "user"] });
+      // Scheduling settings (interval, opening hours, max dishes per slot)
+      // live on the org and feed the available-slots computation — without
+      // this, a previously-fetched slot list stays cached and keeps showing
+      // times that no longer match what was just saved.
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
     },
   });
 }

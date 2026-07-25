@@ -4,7 +4,7 @@ import { useForm, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useDeactivateAccount, useDeleteAccount } from "../hooks";
 import { Button, Input } from "../../../shared/components";
-import { colors } from "../../../core/theme";
+import { colors, fonts } from "../../../core/theme";
 import type { DeleteAccountRequest } from "../types";
 
 export function AccountSettingsScreen() {
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 20,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.text.light,
     marginBottom: 8,
   },
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
   dangerTitle: {
     fontSize: 20,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.error,
     marginBottom: 8,
   },

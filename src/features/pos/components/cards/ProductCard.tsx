@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import type { Product } from "@/features/products/product/types";
 
 interface ProductCardProps {
@@ -39,43 +39,37 @@ export function ProductCard({ product, onPress, onLongPress }: ProductCardProps)
         pressed && available && { opacity: 0.75, transform: [{ scale: 0.97 }] },
       ]}
     >
-      <Text
-        style={[
-          typography.bodySm,
-          {
-            color: textColor,
-            fontWeight: "600",
-            textAlign: "center",
-          },
-        ]}
-        numberOfLines={2}
-      >
-        {product.name}
-      </Text>
-
       {product.ui?.badge && (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{product.ui.badge}</Text>
         </View>
       )}
 
-      <Text
-        style={[
-          typography.caption,
-          {
-            color: textColor,
-            fontWeight: "700",
-            textAlign: "center",
-          },
-        ]}
-      >
-        ${product.price.toFixed(2)}
-      </Text>
+      <View style={styles.info}>
+        <Text
+          style={[
+            typography.bodySm,
+            { color: textColor, fontFamily: fonts.semiBold },
+          ]}
+          numberOfLines={2}
+        >
+          {product.name}
+        </Text>
+
+        <Text
+          style={[
+            typography.bodySm,
+            { color: textColor, fontFamily: fonts.extraBold },
+          ]}
+        >
+          ${product.price.toFixed(2)}
+        </Text>
+      </View>
 
       {!available && (
         <View style={styles.overlay}>
           <Text
-            style={[typography.caption, { color: "#fff", fontWeight: "700" }]}
+            style={[typography.caption, { color: "#fff", fontFamily: fonts.bold }]}
           >
             {t("pos.products.unavailable")}
           </Text>
@@ -90,12 +84,12 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    padding: spacing.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
+    padding: (spacing.sm + 3),
+    alignItems: "flex-start",
+    justifyContent: "flex-end",
     overflow: "hidden",
   },
+  info: { gap: 2, alignSelf: "stretch" },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.45)",
@@ -116,6 +110,6 @@ const styles = StyleSheet.create({
   badgeText: {
     color: "#fff",
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
   },
 });

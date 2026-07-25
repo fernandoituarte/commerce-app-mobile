@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { typography, spacing, useTheme } from "@/core/theme";
+import { typography, spacing, useTheme, fonts } from "@/core/theme";
 import { env } from "@/core/config/env";
 
 export function ReadOnlyBanner() {
@@ -38,7 +38,7 @@ export function ReadOnlyBanner() {
       {env.SUBSCRIPTION_URL ? (
         <Pressable onPress={handleManage} hitSlop={8}>
           <Text
-            style={[typography.bodySm, { color: theme.primary, fontWeight: "600" }]}
+            style={[typography.bodySm, { color: theme.primary, fontFamily: fonts.semiBold }]}
             numberOfLines={1}
           >
             {t("subscription.readonly.manage")}

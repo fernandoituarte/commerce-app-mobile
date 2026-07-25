@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useRegister } from "../hooks/useAuth";
 import { useGoogleAuth } from "../hooks/useGoogleAuth";
 import { Button, Input } from "../../../shared/components";
-import { colors } from "../../../core/theme";
+import { colors, fonts } from "../../../core/theme";
 import type { RegisterRequest } from "../types";
 
 type RegisterForm = RegisterRequest & { confirmPassword: string };
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 30,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.text.light,
   },
   subtitle: {
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   },
   footerLink: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
     color: colors.primary[600],
   },
 });

@@ -64,7 +64,7 @@ export function ProductRelationshipsForm({
       </Pressable>
 
       {/* Tags */}
-      <Text style={[typography.bodySm, { color: theme.textMuted, marginBottom: spacing.sm, marginTop: spacing.xs }]}>
+      <Text style={[typography.bodySm, { color: theme.textMuted, marginBottom: spacing.sm, marginTop: spacing.md }]}>
         {t("org.products.tags")}
       </Text>
       <View style={styles.chipsRow}>
@@ -84,7 +84,7 @@ export function ProductRelationshipsForm({
       </View>
 
       {/* Extras */}
-      <Text style={[typography.bodySm, { color: theme.textMuted, marginBottom: spacing.sm, marginTop: spacing.xs }]}>
+      <Text style={[typography.bodySm, { color: theme.textMuted, marginBottom: spacing.sm, marginTop: spacing.md }]}>
         {t("org.products.extras")}
       </Text>
       <View style={styles.chipsRow}>

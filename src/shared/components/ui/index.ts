@@ -1,5 +1,6 @@
 export { Button } from "./Button";
 export { Input } from "./Input";
+export { AddressAutocompleteInput } from "./AddressAutocompleteInput";
 export {
   AlertDialog,
   AlertDialogAction,
@@ -23,8 +24,14 @@ export { Skeleton } from "./Skeleton";
 export { ListItem } from "./ListItem";
 export { SearchBar } from "./SearchBar";
 export { FilterChips } from "./FilterChips";
+export { Select } from "./Select";
+export type { SelectOption } from "./Select";
 export { StatCard } from "./StatCard";
-export { BarChart, LineChart } from "./PlaceholderChart";
+export { BarChart } from "./BarChart";
+export type { BarChartDatum } from "./BarChart";
+export { LineChart } from "./LineChart";
+export { DonutChart } from "./DonutChart";
+export type { DonutSlice } from "./DonutChart";
 export { FloatingAction } from "./FloatingAction";
 export { FormModal } from "./FormModal";
 export { SectionTitle } from "./SectionTitle";

@@ -9,11 +9,12 @@ export interface Tags {
 }
 
 export interface Tag {
-  id:        string;
-  name:      string;
-  isActive:  boolean;
-  deletedAt: Date | null;
-  ui?:       TagUI | null;
+  id:         string;
+  name:       string;
+  categoryId: string;
+  isActive:   boolean;
+  deletedAt:  Date | null;
+  ui?:        TagUI | null;
 }
 export interface TagUI {
   backgroundColor?: string;

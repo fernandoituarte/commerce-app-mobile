@@ -7,9 +7,7 @@ import {
   StyleSheet,
   type TextInputProps,
 } from "react-native";
-import { colors } from "../../../core/theme";
-
-// ─── Props ────────────────────────────────────────────────────────
+import { colors, fonts, useTheme } from "../../../core/theme";
 
 interface InputProps extends TextInputProps {
   label?: string;
@@ -17,8 +15,6 @@ interface InputProps extends TextInputProps {
   /** Show eye-toggle for password fields */
   isPassword?: boolean;
 }
-
-// ─── Component ────────────────────────────────────────────────────
 
 export function Input({
   label,
@@ -28,21 +24,26 @@ export function Input({
   ...rest
 }: InputProps) {
   const [secureEntry, setSecureEntry] = useState(isPassword);
+  const theme = useTheme();
 
   return (
     <View style={styles.container}>
       {label && (
-        <Text style={styles.label}>{label}</Text>
+        <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
       )}
 
       <View style={styles.inputWrapper}>
         <TextInput
           style={[
             styles.input,
-            error ? styles.inputError : styles.inputDefault,
+            {
+              backgroundColor: theme.surfaceAlt,
+              color: theme.text,
+              borderColor: error ? theme.danger : theme.border,
+            },
             style,
           ]}
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={theme.textMuted}
           secureTextEntry={secureEntry}
           autoCapitalize="none"
           {...rest}
@@ -54,7 +55,7 @@ export function Input({
             onPress={() => setSecureEntry((prev) => !prev)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Text style={styles.eyeText}>
+            <Text style={[styles.eyeText, { color: theme.textMuted }]}>
               {secureEntry ? "Show" : "Hide"}
             </Text>
           </TouchableOpacity>
@@ -76,8 +77,7 @@ const styles = StyleSheet.create({
   label: {
     marginBottom: 6,
     fontSize: 14,
-    fontWeight: "500",
-    color: "#334155",
+    fontFamily: fonts.medium,
   },
   inputWrapper: {
     position: "relative",
@@ -86,17 +86,9 @@ const styles = StyleSheet.create({
     width: "100%",
     borderRadius: 12,
     borderWidth: 1,
-    backgroundColor: "#ffffff",
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
-    color: "#0f172a",
-  },
-  inputDefault: {
-    borderColor: colors.border.light,
-  },
-  inputError: {
-    borderColor: colors.error,
   },
   eyeToggle: {
     position: "absolute",
@@ -105,7 +97,6 @@ const styles = StyleSheet.create({
   },
   eyeText: {
     fontSize: 14,
-    color: "#64748b",
   },
   errorText: {
     marginTop: 4,

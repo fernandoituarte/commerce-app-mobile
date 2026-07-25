@@ -15,7 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useVerifyEmail, useResendVerification } from "../hooks/useAuth";
 import { Button, Input } from "../../../shared/components";
-import { useTheme, spacing, typography, radius } from "../../../core/theme";
+import { useTheme, spacing, typography, radius, fonts } from "../../../core/theme";
 
 const COOLDOWN_SECONDS = 60;
 
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontSize: 28,
     letterSpacing: 8,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
   },
   resendCard: {
     marginTop: spacing.lg,
@@ -226,6 +226,6 @@ const styles = StyleSheet.create({
   backLink: {
     marginTop: spacing.lg,
     textAlign: "center",
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
   },
 });

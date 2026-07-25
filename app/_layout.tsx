@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import { View, Text, ActivityIndicator } from "react-native";
 import { Slot, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+import {
+  useFonts,
+  Manrope_500Medium,
+  Manrope_600SemiBold,
+  Manrope_700Bold,
+  Manrope_800ExtraBold,
+} from "@expo-google-fonts/manrope";
 import { I18nextProvider, useTranslation } from "react-i18next";
 import "@/core/config/env"; // Validate env vars at startup – throws on misconfiguration
 import i18n from "@/i18n";
@@ -17,6 +25,8 @@ import { storage } from "@/shared/utils/storage";
 if (__DEV__) {
   require("../src/core/config/ReactotronConfig");
 }
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // ─── Auth Guard ───────────────────────────────────────────────────
 
@@ -210,6 +220,12 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   const [i18nReady, setI18nReady] = useState(false);
+  const [fontsLoaded] = useFonts({
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+  });
 
   useEffect(() => {
     getStoredLanguage().then((lng) => {
@@ -217,7 +233,13 @@ export default function RootLayout() {
     });
   }, []);
 
-  if (!i18nReady) return null;
+  useEffect(() => {
+    if (i18nReady && fontsLoaded) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [i18nReady, fontsLoaded]);
+
+  if (!i18nReady || !fontsLoaded) return null;
 
   return (
     <I18nextProvider i18n={i18n}>

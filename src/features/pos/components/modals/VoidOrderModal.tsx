@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import { FormModal } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { VoidReason } from "@/features/orders/types";
 
@@ -128,7 +128,7 @@ export function VoidOrderModal({
                       typography.bodySm,
                       {
                         color: active ? theme.danger : theme.text,
-                        fontWeight: active ? "700" : "400",
+                        fontFamily: active ? fonts.bold : fonts.medium,
                         flex: 1,
                       },
                     ]}
@@ -163,7 +163,7 @@ export function VoidOrderModal({
             {
               color: showDetails ? theme.text : theme.textMuted,
               marginBottom: spacing.xs,
-              fontWeight: showDetails ? "600" : "400",
+              fontFamily: showDetails ? fonts.semiBold : fonts.medium,
             },
           ]}
         >

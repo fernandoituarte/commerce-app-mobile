@@ -10,6 +10,8 @@ export interface Customer {
   id:             string;
   email:          string;
   name:           string;
+  phone?:         string | null;
+  address?:       string | null;
   emailVerified?: boolean;
   createdAt:      Date;
   deletedAt?:     Date | null;
@@ -25,11 +27,15 @@ export interface GetCustomersParams {
 }
 
 export interface UpdateCustomerDto {
-  name?:  string;
-  email?: string;
+  name?:    string;
+  email?:   string;
+  phone?:   string;
+  address?: string;
 }
 
 export interface CreateCustomerDto {
-  name:  string;
-  email: string;
+  name:     string;
+  email:    string;
+  phone?:   string;
+  address?: string;
 }

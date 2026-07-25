@@ -11,4 +11,5 @@ export const ORDER_ENDPOINTS = {
   DELETE_ITEM: (orderId: string, itemId: string) => `/orders/${orderId}/items/${itemId}`,
   SEND_TO_KITCHEN: (orderId: string) => `/orders/${orderId}/items/send-to-kitchen`,
   MARK_ITEM_PREPARED: (orderId: string, itemId: string) => `/orders/${orderId}/items/${itemId}/prepared`,
+  AVAILABLE_SLOTS: "/orders/available-slots",
 } as const;

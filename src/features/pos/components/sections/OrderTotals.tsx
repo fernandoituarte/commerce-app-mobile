@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { TAX_RATE } from "../../constants/pos";
-import { spacing, typography, useTheme } from "@/core/theme";
+import { fonts, spacing, typography, useTheme } from "@/core/theme";
 import type { POSOrderItem } from "../../mocks/pos";
 
 interface OrderTotalsProps {
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: spacing.sm },
   totalRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  totalAmount: { fontSize: 22, fontWeight: "800", lineHeight: 28 },
+  totalAmount: { fontSize: 22, fontFamily: fonts.extraBold, lineHeight: 28 },
 });

@@ -13,7 +13,7 @@ import { useRouter, useSegments } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Avatar } from "./ui/Avatar";
-import { radius, spacing, typography, useTheme } from "../../core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "../../core/theme";
 import {
   useGetOrganization,
   useOrganizationsByUserId,
@@ -108,6 +108,11 @@ const NAV: NavGroup[] = [
         icon: "people-outline",
         route: "/(organization)/sales/clients",
       },
+      {
+        key: "cashSessions",
+        icon: "wallet-outline",
+        route: "/(organization)/sales/cash-sessions",
+      },
     ],
   },
   {
@@ -135,7 +140,9 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
   const segments = useSegments();
   const dispatch = useAppDispatch();
   const { currentOrganizationId } = useAppSelector((s) => s.organization);
-  const { data: organization } = useGetOrganization(currentOrganizationId || "");
+  const { data: organization } = useGetOrganization(
+    currentOrganizationId || "",
+  );
   const { data: organizations } = useOrganizationsByUserId();
   const { user } = useAppSelector((s) => s.auth);
 
@@ -176,13 +183,17 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
           <Pressable
             style={[
               styles.modalSheet,
-              { backgroundColor: t.surface, borderColor: t.border, width: t.isTablet ? "40%" : "100%" },
+              {
+                backgroundColor: t.surface,
+                borderColor: t.border,
+                width: t.isTablet ? "40%" : "100%",
+              },
             ]}
           >
             <Text
               style={[
                 typography.body,
-                { color: t.text, marginBottom: spacing.sm, fontWeight: "500" },
+                { color: t.text, marginBottom: spacing.sm, fontFamily: fonts.medium },
               ]}
             >
               {tr("org.actions.selectOrganization")}
@@ -197,12 +208,16 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
                   pressed && { backgroundColor: t.primarySoft },
                 ]}
               >
-                <Avatar name={org.organization.name} size="sm" />
+                <Avatar
+                  name={org.organization.name}
+                  size="sm"
+                  uri={org.organization.logoUrl}
+                />
                 <View style={{ flex: 1 }}>
                   <Text
                     style={[
                       typography.bodySm,
-                      { color: t.text, fontWeight: "600" },
+                      { color: t.text, fontFamily: fonts.semiBold },
                     ]}
                     numberOfLines={1}
                   >
@@ -224,7 +239,7 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
               <Text
                 style={[
                   typography.body,
-                  { color: t.primary, fontWeight: "600" },
+                  { color: t.primary, fontFamily: fonts.semiBold },
                 ]}
               >
                 {tr("org.actions.createOrganization")}
@@ -236,9 +251,9 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
 
       {/* Org header */}
       <View style={[styles.orgHeader, { borderBottomColor: t.border }]}>
-        <Avatar name={organization?.name} size="md" />
+        <Avatar name={organization?.name} size="sm" uri={organization?.logoUrl} />
         <View style={{ flex: 1 }}>
-          <Text style={[typography.h3, { color: t.text }]} numberOfLines={1}>
+          <Text style={[typography.button, { color: t.text }]} numberOfLines={1}>
             {organization?.name}
           </Text>
           <Text
@@ -306,7 +321,7 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
                       typography.body,
                       {
                         color: active ? t.primary : t.text,
-                        fontWeight: active ? "600" : "400",
+                        fontFamily: active ? fonts.semiBold : fonts.medium,
                         flex: 1,
                       },
                     ]}
@@ -328,10 +343,7 @@ export function OrgNavContent({ onNavigate }: OrgNavContentProps) {
             onNavigate?.();
           }}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.navItem,
-            pressed && { opacity: 0.7 },
-          ]}
+          style={({ pressed }) => [styles.navItem, pressed && { opacity: 0.7 }]}
         >
           <Ionicons name="storefront-outline" size={18} color={t.textMuted} />
           <Text style={[typography.body, { color: t.text, flex: 1 }]}>
@@ -375,7 +387,7 @@ const styles = StyleSheet.create({
     minWidth: 20,
     alignItems: "center",
   },
-  badgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  badgeText: { color: "#fff", fontSize: 11, fontFamily: fonts.bold },
   modalBackdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.4)",

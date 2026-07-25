@@ -61,4 +61,13 @@ export const productService = {
     logger.log("PRODUCT", `Restore product with id: ${id} success`);
     return res.data;
   },
+
+  async setProductActive(id: string, isActive: boolean): Promise<Product> {
+    logger.log("PRODUCT", `Set active=${isActive} for product ${id} started`);
+    const res = await apiClient.patch<Product>(PRODUCTS_ENDPOINTS.UPDATE(id), {
+      isActive,
+    });
+    logger.log("PRODUCT", `Set active=${isActive} for product ${id} success`);
+    return res.data;
+  },
 };

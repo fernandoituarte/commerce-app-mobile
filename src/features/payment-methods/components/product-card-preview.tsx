@@ -2,7 +2,7 @@ import React from "react";
 import { Image as RNImage, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 
 interface ProductCardPreviewProps {
   name: string;
@@ -43,7 +43,7 @@ export function ProductCardPreview({
         )}
         {badge ? (
           <View style={[styles.badge, { backgroundColor: `${textColor}33` }]}>
-            <Text style={[typography.caption, { color: textColor, fontWeight: "600" }]}>
+            <Text style={[typography.caption, { color: textColor, fontFamily: fonts.semiBold }]}>
               {badge}
             </Text>
           </View>

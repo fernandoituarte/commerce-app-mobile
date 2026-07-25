@@ -82,7 +82,11 @@ export function PaymentMethodsList({
         >
           {/* Icon */}
           <View style={[styles.icon, { backgroundColor: theme.primarySoft }]}>
-            <Ionicons name="card-outline" size={18} color={theme.primary} />
+            <Ionicons
+              name={(item.icon ?? "card-outline") as any}
+              size={18}
+              color={theme.primary}
+            />
           </View>
 
           {/* Info */}

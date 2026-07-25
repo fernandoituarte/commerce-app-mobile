@@ -8,9 +8,11 @@ import type {
   PaymentsFilters,
   CreateManualPaymentDto,
   CancelPaymentDto,
+  UpdatePaymentDto,
 } from "../types";
-import { COUNTABLE_PAYMENT_STATUSES } from "../types";
+import { COUNTABLE_PAYMENT_STATUSES, FailureReason } from "../types";
 import { paymentsService } from "../api/payments.service";
+import { ordersService } from "@/features/orders/api/orders.service";
 
 const PAYMENTS_KEY = "payments";
 const ORDERS_KEY = "orders";
@@ -103,6 +105,57 @@ export function useCreateManualPayment() {
         queryKey: [PAYMENTS_KEY, currentOrganizationId, variables.orderId],
       });
       // Also invalidate the broader payments list and the orders cache.
+      queryClient.invalidateQueries({
+        queryKey: [PAYMENTS_KEY, currentOrganizationId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [ORDERS_KEY, currentOrganizationId],
+      });
+    },
+  });
+}
+
+// ─── useUpdatePayment ─────────────────────────────────────────────
+
+export function useUpdatePayment() {
+  const queryClient = useQueryClient();
+  const { currentOrganizationId } = useAppSelector(
+    (state) => state.organization,
+  );
+
+  return useMutation<Payment, Error, { id: string; data: UpdatePaymentDto }>({
+    mutationFn: ({ id, data }) => paymentsService.updatePayment(id, data),
+    onSuccess: (_result, { id }) => {
+      queryClient.invalidateQueries({ queryKey: [PAYMENTS_KEY, id] });
+      queryClient.invalidateQueries({
+        queryKey: [PAYMENTS_KEY, currentOrganizationId],
+      });
+    },
+  });
+}
+
+// ─── useDeleteAndReopenPayment ────────────────────────────────────
+// Cancels the payment then reopens the associated order in sequence.
+// Mirrors the pattern in useOrders.ts/useCloseOrder where one hook
+// chains two service calls across domain boundaries.
+
+export function useDeleteAndReopenPayment() {
+  const queryClient = useQueryClient();
+  const { currentOrganizationId } = useAppSelector(
+    (state) => state.organization,
+  );
+
+  return useMutation<void, Error, { id: string; orderId: string | null }>({
+    mutationFn: async ({ id, orderId }) => {
+      await paymentsService.cancelPayment(id, {
+        failureReason: FailureReason.WRONG_PAYMENT_METHOD,
+      });
+      if (orderId) {
+        await ordersService.updateOrder(orderId, { status: "REOPENED" });
+      }
+    },
+    onSuccess: (_result, { id }) => {
+      queryClient.invalidateQueries({ queryKey: [PAYMENTS_KEY, id] });
       queryClient.invalidateQueries({
         queryKey: [PAYMENTS_KEY, currentOrganizationId],
       });

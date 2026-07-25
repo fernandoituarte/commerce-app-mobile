@@ -2,7 +2,8 @@
   "pos": {
     "topBar": {
       "account": "Account",
-      "org": "Organization"
+      "org": "Organization",
+      "sectors": "Sectors"
     },
     "nav": {
       "orders": "Orders",
@@ -12,15 +13,64 @@
     "orders": {
       "title": "Orders",
       "newOrder": "New order",
+      "tableRef": "Table {{name}}",
       "empty": "No active orders",
       "error": "Could not load orders",
       "retry": "Retry",
       "new": {
         "title": "New Order",
-        "customerName": "Customer / Table",
-        "customerNamePlaceholder": "e.g. Table 4, John…",
+        "customerName": "Customer name",
+        "customerNamePlaceholder": "e.g. John Doe",
+        "customerPhone": "Phone",
+        "customerPhonePlaceholder": "e.g. +1 555 123 4567",
+        "customerAddress": "Address",
+        "customerAddressPlaceholder": "e.g. 123 Main St",
+        "customerEmail": "Email",
+        "customerEmailPlaceholder": "e.g. john@example.com",
+        "customerEmailInvalid": "Enter a valid email address",
+        "pickCustomer": "Pick customer",
         "cancel": "Cancel",
-        "confirm": "Create Order"
+        "confirm": "Create Order",
+        "schedule": {
+          "label": "Pickup / delivery time",
+          "hint": "Choose a time slot for today",
+          "asap": "ASAP",
+          "loading": "Loading available slots…",
+          "loadError": "Couldn't load available slots",
+          "noSlots": "No slots available today",
+          "slotFull": "That time slot is full — pick another one",
+          "spotsLeft_one": "{{count}} spot left",
+          "spotsLeft_other": "{{count}} spots left",
+          "spotsFull": "Full"
+        }
+      },
+      "customerPicker": {
+        "title": "Select a customer",
+        "searchPlaceholder": "Search by name or email…",
+        "empty": "No customers found",
+        "loadError": "Couldn't load customers",
+        "retry": "Retry"
+      },
+      "chooseType": {
+        "title": "New order",
+        "dineIn": "Dine-in",
+        "takeaway": "Takeaway",
+        "delivery": "Delivery",
+        "cancel": "Cancel"
+      },
+      "dineIn": {
+        "title": "Dine-in order",
+        "selectTable": "Select a table",
+        "noTables": "No tables set up yet",
+        "loadError": "Couldn't load tables",
+        "retry": "Retry",
+        "partySize": "Number of people",
+        "partySizePlaceholder": "e.g. 4",
+        "customerName": "Customer name (optional)",
+        "customerNamePlaceholder": "e.g. John",
+        "confirm": "Start order",
+        "tableTaken": "That table was just taken — pick another one.",
+        "capacity": "{{count}} seats"
       },
       "filter": {
         "all": "All",
@@ -149,6 +199,14 @@
       "remaining": "Remaining",
       "paidInFull": "Paid in full",
       "recordedPayments": "Recorded payments",
+      "items": "Order items",
+      "itemsEmpty": "No items in this order",
+      "noPayments": "No payments recorded yet",
+      "tabs": {
+        "items": "Items",
+        "pay": "Pay",
+        "payments": "Payments"
+      },
       "exactAmount": "Exact",
       "halfAmount": "Half",
       "methods": {
@@ -378,6 +436,7 @@
       "orders": "Orders",
       "analytics": "Analytics",
       "clients": "Clients",
+      "cashSessions": "Cash sessions",
       "paymentMethods": "Payment Methods",
       "backToPOS": "Back to POS"
     },
@@ -411,6 +470,29 @@
       "stripeCompleteSetup": "Complete setup",
       "stripeAccountId": "Account",
       "stripeError": "Failed to connect Stripe. Please try again.",
+      "schedulingSection": "Order scheduling",
+      "schedulingDescription": "Control how far ahead orders can be scheduled and how many dishes the kitchen can prep per slot.",
+      "schedulingInterval": "Slot interval",
+      "schedulingMinutes": "{{count}} min",
+      "maxDishesPerSlot": "Max dishes per slot",
+      "timezone": "Timezone",
+      "timezoneHint": "Auto-detected from this device ({{zone}}). Used to calculate opening hours and scheduled orders.",
+      "openingHours": {
+        "enable": "Custom opening hours",
+        "enableHint": "Off means the restaurant is treated as always open",
+        "addWindow": "Add another time range",
+        "invalidTime": "Check the time format for: {{days}}",
+        "pickTime": "Pick a time",
+        "days": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        }
+      },
       "domainsSection": "Domains",
       "domainsDescription": "Domains linked to your organization for client resolution.",
       "domainAdd": "Add",
@@ -428,6 +510,9 @@
       "search": "Search products…",
       "create": "New product",
       "edit": "Edit product",
+      "basics": "Basics",
+      "pricing": "Pricing & Stock",
+      "relationships": "Category, Tags & Extras",
       "name": "Product name",
       "description": "Description",
       "price": "Price",
@@ -478,6 +563,21 @@
       "restoreTitle": "Restore product?",
       "restoreDescription": "\"{{name}}\" will be made available again.",
       "done": "Done",
+      "errorTitle": "Could not load products",
+      "errorDescription": "Check your connection and try again.",
+      "retry": "Try again",
+      "notTracked": "Not tracked",
+      "lowStock": "Low stock",
+      "deletedFilter": "Deleted",
+      "deletedBadge": "Deleted",
+      "cols": {
+        "active": "Active",
+        "name": "Product",
+        "price": "Price",
+        "stock": "Stock",
+        "category": "Category",
+        "availability": "Availability"
+      },
       "categories": {
         "all": "All",
         "Food": "Food",
@@ -535,6 +635,8 @@
       "badgePlaceholder": "e.g. New, Popular",
       "highlight": "Highlight",
       "highlightHint": "Feature this category in the POS",
+      "countsTowardKitchenCapacity": "Counts toward kitchen capacity",
+      "countsTowardKitchenCapacityHint": "Off for drinks or pre-prepared items that don't need kitchen prep time",
       "sortOrder": "Sort order",
       "preview": "Preview",
       "previewPlaceholder": "Category name",
@@ -555,6 +657,8 @@
       "create": "New tag",
       "edit": "Edit tag",
       "name": "Tag name",
+      "category": "Category",
+      "categoryRequired": "Select a category",
       "description": "Description",
       "color": "Color",
       "backgroundColor": "Background color",
@@ -603,6 +707,7 @@
       "dragHint": "Long-press a method to drag and reorder.",
       "createTitle": "New payment method",
       "methodName": "Method name",
+      "icon": "Icon",
       "iconHint": "The icon will be set automatically.",
       "search": "Search payment methods…",
       "showDeleted": "Show deleted",
@@ -701,14 +806,42 @@
     "analytics": {
       "title": "Analytics",
       "revenue": "Total revenue",
-      "orders": "orders",
+      "orders": "Total orders",
+      "growth": "Growth",
       "avgOrder": "Avg. order",
       "newClients": "New clients",
       "vsLastMonth": "vs last month",
+      "fromLastPeriod": "from last period",
+      "periodDay": "Day",
+      "periodMonth": "Month",
+      "periodYear": "Year",
+      "salesOverview": "Sales overview",
       "revenueChart": "Revenue",
       "ordersChart": "Orders",
       "last7days": "Last 7 days",
-      "topProducts": "Top products"
+      "customerGrowth": "Customer growth",
+      "totalCustomers": "total customers",
+      "salesDistribution": "Sales distribution",
+      "dineIn": "Dine-in",
+      "takeaway": "Takeaway",
+      "delivery": "Delivery",
+      "productsByCategory": "Products by category",
+      "categoryFood": "Food",
+      "categoryDrinks": "Drinks",
+      "categoryDesserts": "Desserts",
+      "categoryOther": "Other",
+      "paymentTypes": "Payment types",
+      "paymentCash": "Cash",
+      "paymentCard": "Card",
+      "paymentOther": "Other",
+      "topProducts": "Top products",
+      "cols": {
+        "product": "Product",
+        "orders": "Orders",
+        "revenue": "Revenue"
+      },
+      "loadError": "Couldn't load analytics.",
+      "retry": "Retry"
     },
     "clients": {
       "title": "Clients",
@@ -726,6 +859,10 @@
       "viewOrders": "View orders",
       "name": "Name",
       "email": "Email",
+      "phone": "Phone",
+      "phonePlaceholder": "e.g. +1 555 123 4567",
+      "address": "Address",
+      "addressPlaceholder": "e.g. 123 Main St",
       "createdAt": "Created",
       "active": "Active",
       "inactive": "Inactive",
@@ -776,6 +913,11 @@
       "cancelWarning": "This action will cancel the payment. It cannot be undone.",
       "cancelReasonLabel": "Reason",
       "cancelConfirm": "Cancel payment",
+      "editTitle": "Edit payment",
+      "deleteTitle": "Delete payment",
+      "deleteWarning": "Deleting this payment will reopen the associated order. This action cannot be undone.",
+      "deleteConfirm": "Delete payment",
+      "deleteOrderRef": "Order #{{orderId}}",
       "failureReason": {
         "WRONG_AMOUNT": "Wrong amount",
         "WRONG_PAYMENT_METHOD": "Wrong payment method",
@@ -792,6 +934,110 @@
         "noMethods": "No payment methods available",
         "errorRequired": "Please fill in all required fields."
       }
+    },
+    "sectors": {
+      "title": "Sectors",
+      "loadError": "Couldn't load the sectors.",
+      "retry": "Retry",
+      "create": "New sector",
+      "name": "Name",
+      "namePlaceholder": "e.g. Terrace",
+      "empty": {
+        "title": "No sectors yet",
+        "description": "This organization doesn't have any sectors set up."
+      }
+    },
+    "tables": {
+      "title": "Tables",
+      "editMode": "Drag tables to rearrange them, then save your layout.",
+      "saveLayout": "Save layout",
+      "loadError": "Couldn't load the tables.",
+      "retry": "Retry",
+      "create": "New table",
+      "edit": "Edit table",
+      "name": "Name",
+      "namePlaceholder": "e.g. Table 1",
+      "capacity": "Capacity",
+      "capacityPlaceholder": "e.g. 4",
+      "shapeLabel": "Shape",
+      "statusLabel": "Status",
+      "empty": {
+        "title": "No tables yet",
+        "description": "This sector doesn't have any tables set up."
+      },
+      "status": {
+        "FREE": "Free",
+        "OCCUPIED": "Occupied",
+        "RESERVED": "Reserved"
+      },
+      "shape": {
+        "SQUARE": "Square",
+        "RECTANGLE": "Rectangle",
+        "CIRCLE": "Circle"
+      }
+    }
+  },
+  "cashSession": {
+    "status": {
+      "OPEN": "Open",
+      "CLOSED": "Closed"
+    },
+    "topBar": {
+      "open": "Open register",
+      "close": "Close register"
+    },
+    "open": {
+      "title": "Open cash register",
+      "description": "Enter the starting cash amount for this shift.",
+      "openingCashLabel": "Opening cash",
+      "confirm": "Open register",
+      "invalidAmount": "Enter a valid amount"
+    },
+    "close": {
+      "title": "Close cash register",
+      "description": "Count the physical cash in the drawer and enter the total.",
+      "loadingPreview": "Calculating expected cash…",
+      "expectedCashPreview": "Expected cash (estimate)",
+      "countedCashLabel": "Counted cash",
+      "notesLabel": "Notes (optional)",
+      "confirm": "Close register",
+      "done": "Done",
+      "invalidAmount": "Enter a valid amount",
+      "closedBadge": "Register closed",
+      "expectedCash": "Expected cash",
+      "countedCash": "Counted cash",
+      "discrepancy": "Discrepancy",
+      "unclassifiedWarning": "{{amount}} in payments with no identified method were not included in expected cash.",
+      "noCashMethodWarning": "This organization has no payment method flagged as cash — expected cash may be incorrect."
+    },
+    "list": {
+      "title": "Cash sessions",
+      "empty": "No cash sessions yet",
+      "emptyDescription": "Shifts you open will show up here.",
+      "stillOpen": "Open shift",
+      "openingCash": "Opening cash",
+      "countedCash": "Counted cash",
+      "discrepancy": "Discrepancy"
+    },
+    "report": {
+      "title": "Z Report",
+      "window": "From {{from}} to {{to}}",
+      "openingCash": "Opening cash",
+      "expectedCash": "Expected cash",
+      "countedCash": "Counted cash",
+      "discrepancy": "Discrepancy",
+      "ordersSection": "Orders",
+      "totalOrders": "Total orders",
+      "completedOrders": "Completed",
+      "cancelledOrders": "Cancelled",
+      "paymentsSection": "Payments",
+      "grandTotal": "Grand total",
+      "cashTotal": "Cash total",
+      "noPayments": "No payments in this shift",
+      "paymentCount_one": "{{count}} payment",
+      "paymentCount_other": "{{count}} payments",
+      "cashBadge": "Cash",
+      "unclassifiedWarning": "{{amount}} in payments with no identified method."
     }
   },
   "account": {

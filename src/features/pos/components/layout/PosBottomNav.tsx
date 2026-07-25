@@ -4,7 +4,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { spacing, typography, useTheme } from "@/core/theme";
+import { fonts, spacing, typography, useTheme } from "@/core/theme";
 
 export type PosTab = "orders" | "detail" | "products";
 
@@ -113,5 +113,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 4,
   },
-  badgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
+  badgeText: { color: "#fff", fontSize: 10, fontFamily: fonts.bold },
 });

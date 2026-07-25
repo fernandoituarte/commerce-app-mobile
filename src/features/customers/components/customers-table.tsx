@@ -3,7 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { Avatar, Badge, EmptyState } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import type { Customer, Customers } from "@/features/customers/types";
 
 interface CustomersTableProps {
@@ -91,7 +91,7 @@ export function CustomersTable({
                 <Text
                   style={[
                     typography.body,
-                    { color: theme.text, fontWeight: "600", flexShrink: 1 },
+                    { color: theme.text, fontFamily: fonts.semiBold, flexShrink: 1 },
                   ]}
                   numberOfLines={1}
                 >

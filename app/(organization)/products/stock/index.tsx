@@ -35,252 +35,66 @@ export default function StockScreen() {
 
   return (
     <OrgShell title={t("org.stock.title")} scrollable={false} padded={false}>
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}
+      <View
+        style={{
+          flex: 1,
+          width: theme.isTablet ? "90%" : "100%",
+          alignSelf: "center",
+        }}
       >
-        {/* Search */}
-        <View style={styles.section}>
-          <SearchBar
-            value={query}
-            onChangeText={setQuery}
-            placeholder={t("org.stock.search")}
-          />
-        </View>
-
-        {/* Low stock warnings */}
-        {lowItems.length > 0 && (
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Search */}
           <View style={styles.section}>
-            <View style={styles.warnHeader}>
-              <Ionicons
-                name="warning-outline"
-                size={18}
-                color={theme.warning}
-              />
-              <Text style={[typography.h3, { color: theme.text }]}>
-                {t("org.stock.lowStockAlert", { count: lowItems.length })}
-              </Text>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.warnRow}>
-                {lowItems.map((item) => (
-                  <View
-                    key={item.id}
-                    style={[
-                      styles.warnCard,
-                      {
-                        backgroundColor: theme.dangerSoft,
-                        borderColor: theme.danger,
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name="cube-outline"
-                      size={20}
-                      color={theme.danger}
-                    />
-                    <Text
-                      style={[typography.body, { color: theme.text }]}
-                      numberOfLines={1}
-                    >
-                      {item.name}
-                    </Text>
-                    <View style={styles.warnQty}>
-                      <Text style={[typography.h2, { color: theme.danger }]}>
-                        {item.stock}
-                      </Text>
-                      {item.lowStockThreshold != null && (
-                        <Text
-                          style={[
-                            typography.caption,
-                            { color: theme.textMuted },
-                          ]}
-                        >
-                          {t("org.stock.minLabel")}: {item.lowStockThreshold}
-                        </Text>
-                      )}
-                    </View>
-                  </View>
-                ))}
-              </View>
-            </ScrollView>
+            <SearchBar
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t("org.stock.search")}
+            />
           </View>
-        )}
 
-        {/* Loading state */}
-        {isLoading && (
-          <View style={styles.skelList}>
-            {[100, 85, 70, 90, 60].map((w, i) => (
-              <Skeleton key={i} width={`${w}%`} height={44} />
-            ))}
-          </View>
-        )}
-
-        {/* Empty state */}
-        {!isLoading && products.length === 0 && (
-          <EmptyState
-            icon="cube-outline"
-            title={t("org.stock.empty")}
-            description={t("org.stock.emptyDescription")}
-          />
-        )}
-
-        {/* Inventory */}
-        {!isLoading &&
-          products.length > 0 &&
-          (theme.isTablet ? (
-            <View
-              style={[
-                styles.table,
-                {
-                  backgroundColor: theme.surfaceAlt,
-                  borderColor: theme.border,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.tableHeader,
-                  {
-                    backgroundColor: theme.surface,
-                    borderBottomColor: theme.border,
-                  },
-                ]}
-              >
-                {[
-                  t("org.stock.product"),
-                  t("org.stock.current"),
-                  t("org.stock.reserved"),
-                  t("org.stock.minimum"),
-                  t("org.stock.status"),
-                ].map((h) => (
-                  <Text
-                    key={h}
-                    style={[
-                      styles.tableCell,
-                      typography.caption,
-                      { color: theme.textMuted },
-                    ]}
-                  >
-                    {h.toUpperCase()}
-                  </Text>
-                ))}
-                <View style={styles.tableCellAction} />
+          {/* Low stock warnings */}
+          {lowItems.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.warnHeader}>
+                <Ionicons
+                  name="warning-outline"
+                  size={18}
+                  color={theme.warning}
+                />
+                <Text style={[typography.h3, { color: theme.text }]}>
+                  {t("org.stock.lowStockAlert", { count: lowItems.length })}
+                </Text>
               </View>
-              {products.map((item, idx) => {
-                const low = isLowStock(item);
-                return (
-                  <View
-                    key={item.id}
-                    style={[
-                      styles.tableRow,
-                      { borderBottomColor: theme.border },
-                      idx % 2 === 0 && { backgroundColor: theme.surface },
-                    ]}
-                  >
-                    <Text
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View style={styles.warnRow}>
+                  {lowItems.map((item) => (
+                    <View
+                      key={item.id}
                       style={[
-                        styles.tableCell,
-                        typography.body,
-                        { color: theme.text },
+                        styles.warnCard,
+                        {
+                          backgroundColor: theme.dangerSoft,
+                          borderColor: theme.danger,
+                        },
                       ]}
-                    >
-                      {item.name}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tableCell,
-                        typography.body,
-                        { color: low ? theme.danger : theme.text },
-                      ]}
-                    >
-                      {item.stock}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tableCell,
-                        typography.bodySm,
-                        { color: theme.textMuted },
-                      ]}
-                    >
-                      {item.reservedStock != null && item.reservedStock > 0
-                        ? item.reservedStock
-                        : "—"}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tableCell,
-                        typography.bodySm,
-                        { color: theme.textMuted },
-                      ]}
-                    >
-                      {item.lowStockThreshold ?? "—"}
-                    </Text>
-                    <View style={styles.tableCell}>
-                      <Badge
-                        label={low ? t("org.stock.low") : t("org.stock.ok")}
-                        tone={low ? "danger" : "success"}
-                      />
-                    </View>
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.tableCellAction,
-                        pressed && canWrite && { opacity: 0.6 },
-                        !canWrite && { opacity: 0.4 },
-                      ]}
-                      disabled={!canWrite}
-                      onPress={canWrite ? () => setEditProduct(item) : undefined}
-                      hitSlop={8}
                     >
                       <Ionicons
-                        name="create-outline"
-                        size={18}
-                        color={theme.primary}
+                        name="cube-outline"
+                        size={20}
+                        color={theme.danger}
                       />
-                    </Pressable>
-                  </View>
-                );
-              })}
-            </View>
-          ) : (
-            <View style={styles.cardList}>
-              {products.map((item) => {
-                const low = isLowStock(item);
-                const max = item.lowStockThreshold
-                  ? item.lowStockThreshold * 5
-                  : 100;
-                const pct = Math.min(100, (item.stock / max) * 100);
-                return (
-                  <View
-                    key={item.id}
-                    style={[
-                      styles.stockCard,
-                      {
-                        backgroundColor: theme.surfaceAlt,
-                        borderColor: low ? theme.danger : theme.border,
-                      },
-                    ]}
-                  >
-                    <View style={styles.stockCardRow}>
-                      <View
-                        style={[
-                          styles.stockIcon,
-                          {
-                            backgroundColor: low
-                              ? theme.dangerSoft
-                              : theme.primarySoft,
-                          },
-                        ]}
+                      <Text
+                        style={[typography.body, { color: theme.text }]}
+                        numberOfLines={1}
                       >
-                        <Ionicons
-                          name="cube-outline"
-                          size={18}
-                          color={low ? theme.danger : theme.primary}
-                        />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[typography.body, { color: theme.text }]}>
-                          {item.name}
+                        {item.name}
+                      </Text>
+                      <View style={styles.warnQty}>
+                        <Text style={[typography.h2, { color: theme.danger }]}>
+                          {item.stock}
                         </Text>
                         {item.lowStockThreshold != null && (
                           <Text
@@ -292,27 +106,124 @@ export default function StockScreen() {
                             {t("org.stock.minLabel")}: {item.lowStockThreshold}
                           </Text>
                         )}
-                        {item.reservedStock != null &&
-                          item.reservedStock > 0 && (
-                            <Text
-                              style={[
-                                typography.caption,
-                                { color: theme.textMuted },
-                              ]}
-                            >
-                              {t("org.stock.reserved")}: {item.reservedStock}
-                            </Text>
-                          )}
                       </View>
-                      <View style={styles.stockQty}>
-                        <Text
-                          style={[
-                            typography.h2,
-                            { color: low ? theme.danger : theme.text },
-                          ]}
-                        >
-                          {item.stock}
-                        </Text>
+                    </View>
+                  ))}
+                </View>
+              </ScrollView>
+            </View>
+          )}
+
+          {/* Loading state */}
+          {isLoading && (
+            <View style={styles.skelList}>
+              {[100, 85, 70, 90, 60].map((w, i) => (
+                <Skeleton key={i} width={`${w}%`} height={44} />
+              ))}
+            </View>
+          )}
+
+          {/* Empty state */}
+          {!isLoading && products.length === 0 && (
+            <EmptyState
+              icon="cube-outline"
+              title={t("org.stock.empty")}
+              description={t("org.stock.emptyDescription")}
+            />
+          )}
+
+          {/* Inventory */}
+          {!isLoading &&
+            products.length > 0 &&
+            (theme.isTablet ? (
+              <View
+                style={[
+                  styles.table,
+                  {
+                    backgroundColor: theme.surfaceAlt,
+                    borderColor: theme.border,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.tableHeader,
+                    {
+                      backgroundColor: theme.surface,
+                      borderBottomColor: theme.border,
+                    },
+                  ]}
+                >
+                  {[
+                    t("org.stock.product"),
+                    t("org.stock.current"),
+                    t("org.stock.reserved"),
+                    t("org.stock.minimum"),
+                    t("org.stock.status"),
+                  ].map((h) => (
+                    <Text
+                      key={h}
+                      style={[
+                        styles.tableCell,
+                        typography.caption,
+                        { color: theme.textMuted },
+                      ]}
+                    >
+                      {h.toUpperCase()}
+                    </Text>
+                  ))}
+                  <View style={styles.tableCellAction} />
+                </View>
+                {products.map((item, idx) => {
+                  const low = isLowStock(item);
+                  return (
+                    <View
+                      key={item.id}
+                      style={[
+                        styles.tableRow,
+                        { borderBottomColor: theme.border },
+                        idx % 2 === 0 && { backgroundColor: theme.surface },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.tableCell,
+                          typography.body,
+                          { color: theme.text },
+                        ]}
+                      >
+                        {item.name}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.tableCell,
+                          typography.body,
+                          { color: low ? theme.danger : theme.text },
+                        ]}
+                      >
+                        {item.stock}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.tableCell,
+                          typography.bodySm,
+                          { color: theme.textMuted },
+                        ]}
+                      >
+                        {item.reservedStock != null && item.reservedStock > 0
+                          ? item.reservedStock
+                          : "—"}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.tableCell,
+                          typography.bodySm,
+                          { color: theme.textMuted },
+                        ]}
+                      >
+                        {item.lowStockThreshold ?? "—"}
+                      </Text>
+                      <View style={styles.tableCell}>
                         <Badge
                           label={low ? t("org.stock.low") : t("org.stock.ok")}
                           tone={low ? "danger" : "success"}
@@ -320,44 +231,149 @@ export default function StockScreen() {
                       </View>
                       <Pressable
                         style={({ pressed }) => [
-                          styles.editBtn,
+                          styles.tableCellAction,
                           pressed && canWrite && { opacity: 0.6 },
                           !canWrite && { opacity: 0.4 },
                         ]}
                         disabled={!canWrite}
-                        onPress={canWrite ? () => setEditProduct(item) : undefined}
+                        onPress={
+                          canWrite ? () => setEditProduct(item) : undefined
+                        }
                         hitSlop={8}
                       >
                         <Ionicons
                           name="create-outline"
-                          size={20}
+                          size={18}
                           color={theme.primary}
                         />
                       </Pressable>
                     </View>
+                  );
+                })}
+              </View>
+            ) : (
+              <View style={styles.cardList}>
+                {products.map((item) => {
+                  const low = isLowStock(item);
+                  const max = item.lowStockThreshold
+                    ? item.lowStockThreshold * 5
+                    : 100;
+                  const pct = Math.min(100, (item.stock / max) * 100);
+                  return (
                     <View
+                      key={item.id}
                       style={[
-                        styles.progressBg,
-                        { backgroundColor: theme.border },
+                        styles.stockCard,
+                        {
+                          backgroundColor: theme.surfaceAlt,
+                          borderColor: low ? theme.danger : theme.border,
+                        },
                       ]}
                     >
+                      <View style={styles.stockCardRow}>
+                        <View
+                          style={[
+                            styles.stockIcon,
+                            {
+                              backgroundColor: low
+                                ? theme.dangerSoft
+                                : theme.primarySoft,
+                            },
+                          ]}
+                        >
+                          <Ionicons
+                            name="cube-outline"
+                            size={18}
+                            color={low ? theme.danger : theme.primary}
+                          />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={[typography.body, { color: theme.text }]}
+                          >
+                            {item.name}
+                          </Text>
+                          {item.lowStockThreshold != null && (
+                            <Text
+                              style={[
+                                typography.caption,
+                                { color: theme.textMuted },
+                              ]}
+                            >
+                              {t("org.stock.minLabel")}:{" "}
+                              {item.lowStockThreshold}
+                            </Text>
+                          )}
+                          {item.reservedStock != null &&
+                            item.reservedStock > 0 && (
+                              <Text
+                                style={[
+                                  typography.caption,
+                                  { color: theme.textMuted },
+                                ]}
+                              >
+                                {t("org.stock.reserved")}: {item.reservedStock}
+                              </Text>
+                            )}
+                        </View>
+                        <View style={styles.stockQty}>
+                          <Text
+                            style={[
+                              typography.h2,
+                              { color: low ? theme.danger : theme.text },
+                            ]}
+                          >
+                            {item.stock}
+                          </Text>
+                          <Badge
+                            label={low ? t("org.stock.low") : t("org.stock.ok")}
+                            tone={low ? "danger" : "success"}
+                          />
+                        </View>
+                        <Pressable
+                          style={({ pressed }) => [
+                            styles.editBtn,
+                            pressed && canWrite && { opacity: 0.6 },
+                            !canWrite && { opacity: 0.4 },
+                          ]}
+                          disabled={!canWrite}
+                          onPress={
+                            canWrite ? () => setEditProduct(item) : undefined
+                          }
+                          hitSlop={8}
+                        >
+                          <Ionicons
+                            name="create-outline"
+                            size={20}
+                            color={theme.primary}
+                          />
+                        </Pressable>
+                      </View>
                       <View
                         style={[
-                          styles.progressFill,
-                          {
-                            width: `${pct}%`,
-                            backgroundColor: low ? theme.danger : theme.success,
-                          },
+                          styles.progressBg,
+                          { backgroundColor: theme.border },
                         ]}
-                      />
+                      >
+                        <View
+                          style={[
+                            styles.progressFill,
+                            {
+                              width: `${pct}%`,
+                              backgroundColor: low
+                                ? theme.danger
+                                : theme.success,
+                            },
+                          ]}
+                        />
+                      </View>
                     </View>
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-      </ScrollView>
-
+                  );
+                })}
+              </View>
+            ))}
+        </ScrollView>
+      </View>
       <EditStockModal
         product={editProduct}
         onClose={() => setEditProduct(null)}

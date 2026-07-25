@@ -26,17 +26,29 @@ export const DEFAULT_FORM = {
   trackStock: true,
   reservedStock: "",
   lowStockThreshold: "",
+  isActive: true,
 };
 
 export type ProductFormValues = typeof DEFAULT_FORM;
 
 export const BG_COLORS = [
-  "#2563eb", "#16a34a", "#d97706", "#dc2626",
-  "#7c3aed", "#0891b2", "#db2777", "#92400e",
+  "#fbcfe0",
+  "#fcd7c4",
+  "#fde7b0",
+  "#c9ecd3",
+  "#bfe6e2",
+  "#cfe0fb",
+  "#dcd4fb",
+  "#eccff2",
 ];
 
 export const TEXT_COLORS = [
-  "#ffffff", "#0f172a", "#2563eb", "#16a34a", "#dc2626", "#7c3aed",
+  "#18181b",
+  "#5b48c9",
+  "#c02c62",
+  "#1f7a54",
+  "#9a5b12",
+  "#3f3f46",
 ];
 
 export const PRODUCT_LIMIT = 20;
@@ -74,6 +86,7 @@ export function mapProductToForm(p: Product): ProductFormValues {
     trackStock: p.trackStock ?? true,
     reservedStock: p.reservedStock !== undefined ? String(p.reservedStock) : "",
     lowStockThreshold: p.lowStockThreshold !== undefined ? String(p.lowStockThreshold) : "",
+    isActive: p.isActive ?? true,
   };
 }
 
@@ -84,6 +97,7 @@ export function buildProductPayload(form: ProductFormValues): ProductPayload {
     price: parseFloat(form.price) || 0,
     stock: parseInt(form.stock, 10) || 0,
     availability: form.availability,
+    isActive: form.isActive,
     ...(form.imageKey ? { imageUrl: form.imageUrl, imageKey: form.imageKey } : {}),
     category: form.categoryId || undefined,
     tags: form.tagIds,

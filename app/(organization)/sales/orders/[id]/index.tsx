@@ -4,7 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { OrgShell } from "@/shared/components/OrgShell";
 import { Button, Skeleton } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { radius, spacing, typography, useTheme, fonts } from "@/core/theme";
 import { useOrderDetails } from "@/features/orders/hooks";
 import { useSubscriptionAccess } from "@/features/subscription/hooks/useSubscriptionAccess";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
@@ -25,7 +25,7 @@ function ItemRow({ item }: { item: OrderItem }) {
       <View style={rowStyles.header}>
         <View style={{ flex: 1 }}>
           <Text
-            style={[typography.body, { color: theme.text, fontWeight: "600" }]}
+            style={[typography.body, { color: theme.text, fontFamily: fonts.semiBold }]}
           >
             {item.name}
           </Text>

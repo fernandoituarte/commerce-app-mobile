@@ -8,6 +8,7 @@ import {
   Animated,
   useWindowDimensions,
 } from "react-native";
+import { fonts } from "@/core/theme";
 
 // ─── Types ────────────────────────────────────────────────────────
 
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: "#0f172a",
     lineHeight: 24,
   },
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
   },
   actionTextDefault: {
     color: "#ffffff",
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     fontSize: 15,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
     color: "#0f172a",
   },
   buttonPressed: {

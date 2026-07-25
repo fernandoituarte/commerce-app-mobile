@@ -84,6 +84,46 @@ export function useDeleteProduct() {
   });
 }
 
+export function useToggleProductActive() {
+  const queryClient = useQueryClient();
+  const { currentOrganizationId } = useAppSelector(
+    (state) => state.organization,
+  );
+  const listKey = ["products", currentOrganizationId];
+
+  return useMutation<Product, Error, { id: string; isActive: boolean }>({
+    mutationFn: ({ id, isActive }) =>
+      productService.setProductActive(id, isActive),
+    onMutate: async ({ id, isActive }) => {
+      await queryClient.cancelQueries({ queryKey: listKey });
+      const previous = queryClient.getQueriesData<Products>({
+        queryKey: listKey,
+      });
+      queryClient.setQueriesData<Products>({ queryKey: listKey }, (data) =>
+        data
+          ? {
+              ...data,
+              items: data.items.map((p) =>
+                p.id === id ? { ...p, isActive } : p,
+              ),
+            }
+          : data,
+      );
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      const previous = (context as { previous?: [readonly unknown[], Products | undefined][] })
+        ?.previous;
+      previous?.forEach(([key, data]) => {
+        queryClient.setQueryData(key, data);
+      });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: listKey });
+    },
+  });
+}
+
 export function useRestoreProduct() {
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useAppSelector(

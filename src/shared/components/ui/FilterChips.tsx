@@ -1,6 +1,6 @@
 import React from "react";
 import { ScrollView, Pressable, Text, StyleSheet } from "react-native";
-import { radius, spacing, typography, useTheme } from "../../../core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "../../../core/theme";
 
 interface Chip {
   key: string;
@@ -40,7 +40,7 @@ export function FilterChips({ chips, selected, onSelect }: FilterChipsProps) {
             <Text
               style={[
                 typography.bodySm,
-                { color: active ? "#fff" : t.text, fontWeight: active ? "600" : "400" },
+                { color: active ? "#fff" : t.text, fontFamily: active ? fonts.semiBold : fonts.medium },
               ]}
             >
               {chip.label}

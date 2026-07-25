@@ -10,6 +10,7 @@ import {
   OrderParams,
   Orders,
   Order,
+  AvailableSlot,
 } from "../types";
 
 // ─── Orders Service ─────────────────────────────────────────────────
@@ -121,5 +122,26 @@ export const ordersService = {
     logger.log("ORDERS", `Mark item ${itemId} prepared in order ${orderId}`);
     const res = await apiClient.patch<Order>(ORDER_ENDPOINTS.MARK_ITEM_PREPARED(orderId, itemId));
     return res.data;
+  },
+
+  async getAvailableSlots(date: string): Promise<AvailableSlot[]> {
+    logger.log("ORDERS", `Fetch available slots for ${date} started`);
+    const res = await apiClient.get<unknown>(ORDER_ENDPOINTS.AVAILABLE_SLOTS, {
+      params: { date },
+    });
+    logger.log("ORDERS", `Fetch available slots for ${date} success`);
+
+    // Defensive: tolerate the raw array shape the endpoint is documented to
+    // return, as well as common wrapper shapes ({ data: [...] } / { items: [...] }
+    // / { slots: [...] }), so a backend response-envelope change never crashes
+    // the picker with "map is not a function".
+    const raw = res.data as any;
+    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(raw?.data)) return raw.data;
+    if (Array.isArray(raw?.items)) return raw.items;
+    if (Array.isArray(raw?.slots)) return raw.slots;
+
+    logger.warn("ORDERS", `Unexpected available-slots response shape for ${date}`, raw);
+    return [];
   },
 };

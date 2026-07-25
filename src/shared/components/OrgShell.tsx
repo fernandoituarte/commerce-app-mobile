@@ -43,7 +43,7 @@ export function OrgShell({
   // ── Tablet: persistent side panel ───────────────────────────────
   if (t.isTablet) {
     return (
-      <SafeAreaView style={[styles.root, { backgroundColor: t.bg }]}>
+      <SafeAreaView style={[styles.root, { backgroundColor: t.bg,}]}>
         <View style={styles.tabletRow}>
           {/* Sidebar panel */}
           <View

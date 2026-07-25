@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   ScrollView,
 } from "react-native";
+import { fonts } from "@/core/theme";
 
 // ─── Types ────────────────────────────────────────────────────────
 
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
   },
   groupLabel: {
     fontSize: 11,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
     color: "#94a3b8",
     letterSpacing: 0.8,
     paddingHorizontal: 12,
@@ -299,12 +300,12 @@ const styles = StyleSheet.create({
   menuItemLabel: {
     flex: 1,
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: fonts.medium,
     color: "#64748b",
   },
   menuItemLabelActive: {
     color: "#0f172a",
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
   },
 
   // Badge
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: "#ffffff",
   },
 

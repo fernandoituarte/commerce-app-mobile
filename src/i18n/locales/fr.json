@@ -2,7 +2,8 @@
   "pos": {
     "topBar": {
       "account": "Compte",
-      "org": "Organisation"
+      "org": "Organisation",
+      "sectors": "Secteurs"
     },
     "nav": {
       "orders": "Commandes",
@@ -12,15 +13,64 @@
     "orders": {
       "title": "Commandes",
       "newOrder": "Ajouter une commande",
+      "tableRef": "Table {{name}}",
       "empty": "Aucune commande active",
       "error": "Impossible de charger les commandes",
       "retry": "Réessayer",
       "new": {
         "title": "Nouvelle commande",
-        "customerName": "Client / Table",
-        "customerNamePlaceholder": "ex. Table 4, Jean…",
+        "customerName": "Nom du client",
+        "customerNamePlaceholder": "ex. Jean Dupont",
+        "customerPhone": "Téléphone",
+        "customerPhonePlaceholder": "ex. +1 555 123 4567",
+        "customerAddress": "Adresse",
+        "customerAddressPlaceholder": "ex. 123 Rue Principale",
+        "customerEmail": "Email",
+        "customerEmailPlaceholder": "ex. jean@example.com",
+        "customerEmailInvalid": "Entrez une adresse email valide",
+        "pickCustomer": "Choisir un client",
         "cancel": "Annuler",
-        "confirm": "Créer la commande"
+        "confirm": "Créer la commande",
+        "schedule": {
+          "label": "Heure de retrait / livraison",
+          "hint": "Choisissez un créneau horaire pour aujourd'hui",
+          "asap": "Dès que possible",
+          "loading": "Chargement des créneaux disponibles…",
+          "loadError": "Impossible de charger les créneaux disponibles",
+          "noSlots": "Aucun créneau disponible aujourd'hui",
+          "slotFull": "Ce créneau est complet — choisissez-en un autre",
+          "spotsLeft_one": "{{count}} place disponible",
+          "spotsLeft_other": "{{count}} places disponibles",
+          "spotsFull": "Complet"
+        }
+      },
+      "customerPicker": {
+        "title": "Choisissez un client",
+        "searchPlaceholder": "Rechercher par nom ou email…",
+        "empty": "Aucun client trouvé",
+        "loadError": "Impossible de charger les clients",
+        "retry": "Réessayer"
+      },
+      "chooseType": {
+        "title": "Nouvelle commande",
+        "dineIn": "Sur place",
+        "takeaway": "À emporter",
+        "delivery": "Livraison",
+        "cancel": "Annuler"
+      },
+      "dineIn": {
+        "title": "Commande à table",
+        "selectTable": "Choisissez une table",
+        "noTables": "Aucune table configurée pour l'instant",
+        "loadError": "Impossible de charger les tables",
+        "retry": "Réessayer",
+        "partySize": "Nombre de personnes",
+        "partySizePlaceholder": "ex. 4",
+        "customerName": "Nom du client (optionnel)",
+        "customerNamePlaceholder": "ex. Jean",
+        "confirm": "Démarrer la commande",
+        "tableTaken": "Cette table vient d'être occupée — choisissez-en une autre.",
+        "capacity": "{{count}} places"
       },
       "filter": {
         "all": "Tout",
@@ -149,6 +199,14 @@
       "remaining": "Restant",
       "paidInFull": "Intégralement payé",
       "recordedPayments": "Paiements enregistrés",
+      "items": "Articles de la commande",
+      "itemsEmpty": "Aucun article dans cette commande",
+      "noPayments": "Aucun paiement enregistré pour le moment",
+      "tabs": {
+        "items": "Articles",
+        "pay": "Payer",
+        "payments": "Paiements"
+      },
       "exactAmount": "Exact",
       "halfAmount": "Moitié",
       "methods": {
@@ -391,6 +449,7 @@
       "orders": "Commandes",
       "analytics": "Analytiques",
       "clients": "Clients",
+      "cashSessions": "Clôtures de caisse",
       "paymentMethods": "Moyens de paiement",
       "backToPOS": "Retour au POS"
     },
@@ -424,6 +483,29 @@
       "stripeCompleteSetup": "Terminer la configuration",
       "stripeAccountId": "Compte",
       "stripeError": "Échec de la connexion à Stripe. Veuillez réessayer.",
+      "schedulingSection": "Planification des commandes",
+      "schedulingDescription": "Contrôlez à l'avance la planification des commandes et le nombre de plats que la cuisine peut préparer par créneau.",
+      "schedulingInterval": "Intervalle des créneaux",
+      "schedulingMinutes": "{{count}} min",
+      "maxDishesPerSlot": "Plats max par créneau",
+      "timezone": "Fuseau horaire",
+      "timezoneHint": "Détecté automatiquement depuis cet appareil ({{zone}}). Utilisé pour calculer les horaires d'ouverture et les commandes programmées.",
+      "openingHours": {
+        "enable": "Horaires d'ouverture personnalisés",
+        "enableHint": "Désactivé signifie que le restaurant est considéré comme toujours ouvert",
+        "addWindow": "Ajouter une autre plage horaire",
+        "invalidTime": "Vérifiez le format horaire pour : {{days}}",
+        "pickTime": "Choisissez une heure",
+        "days": {
+          "mon": "Lundi",
+          "tue": "Mardi",
+          "wed": "Mercredi",
+          "thu": "Jeudi",
+          "fri": "Vendredi",
+          "sat": "Samedi",
+          "sun": "Dimanche"
+        }
+      },
       "domainsSection": "Domaines",
       "domainsDescription": "Domaines liés à votre organisation pour la résolution des clients.",
       "domainAdd": "Ajouter",
@@ -441,6 +523,9 @@
       "search": "Rechercher des produits…",
       "create": "Nouveau produit",
       "edit": "Modifier le produit",
+      "basics": "Informations de base",
+      "pricing": "Prix et Stock",
+      "relationships": "Catégorie, Tags et Extras",
       "name": "Nom du produit",
       "description": "Description",
       "price": "Prix",
@@ -491,6 +576,21 @@
       "restoreTitle": "Restaurer le produit ?",
       "restoreDescription": "\"{{name}}\" sera à nouveau disponible.",
       "done": "Terminé",
+      "errorTitle": "Impossible de charger les produits",
+      "errorDescription": "Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer",
+      "notTracked": "Non suivi",
+      "lowStock": "Stock bas",
+      "deletedFilter": "Supprimés",
+      "deletedBadge": "Supprimé",
+      "cols": {
+        "active": "Actif",
+        "name": "Produit",
+        "price": "Prix",
+        "stock": "Stock",
+        "category": "Catégorie",
+        "availability": "Disponibilité"
+      },
       "categories": {
         "all": "Tout",
         "Food": "Nourriture",
@@ -548,6 +648,8 @@
       "badgePlaceholder": "ex. Nouveau, Populaire",
       "highlight": "Mettre en avant",
       "highlightHint": "Afficher cette catégorie en avant sur le POS",
+      "countsTowardKitchenCapacity": "Compte pour la capacité de cuisine",
+      "countsTowardKitchenCapacityHint": "Désactivez pour les boissons ou produits déjà préparés qui ne nécessitent pas de temps de préparation",
       "sortOrder": "Ordre de tri",
       "preview": "Aperçu",
       "previewPlaceholder": "Nom de la catégorie",
@@ -568,6 +670,8 @@
       "create": "Nouveau tag",
       "edit": "Modifier le tag",
       "name": "Nom",
+      "category": "Catégorie",
+      "categoryRequired": "Sélectionnez une catégorie",
       "description": "Description",
       "color": "Couleur",
       "backgroundColor": "Couleur de fond",
@@ -616,6 +720,7 @@
       "dragHint": "Appuyez longuement pour réorganiser.",
       "createTitle": "Nouveau moyen",
       "methodName": "Nom",
+      "icon": "Icône",
       "iconHint": "L'icône sera définie automatiquement.",
       "search": "Rechercher des moyens de paiement…",
       "showDeleted": "Afficher supprimés",
@@ -713,15 +818,43 @@
     },
     "analytics": {
       "title": "Analytiques",
-      "revenue": "Revenus",
-      "orders": "commandes",
+      "revenue": "Revenus totaux",
+      "orders": "Commandes totales",
+      "growth": "Croissance",
       "avgOrder": "Panier moyen",
       "newClients": "Nouveaux clients",
       "vsLastMonth": "vs mois dernier",
+      "fromLastPeriod": "vs période précédente",
+      "periodDay": "Jour",
+      "periodMonth": "Mois",
+      "periodYear": "Année",
+      "salesOverview": "Aperçu des ventes",
       "revenueChart": "Revenus",
       "ordersChart": "Commandes",
       "last7days": "7 derniers jours",
-      "topProducts": "Meilleurs produits"
+      "customerGrowth": "Croissance des clients",
+      "totalCustomers": "clients au total",
+      "salesDistribution": "Répartition des ventes",
+      "dineIn": "Sur place",
+      "takeaway": "À emporter",
+      "delivery": "Livraison",
+      "productsByCategory": "Produits par catégorie",
+      "categoryFood": "Nourriture",
+      "categoryDrinks": "Boissons",
+      "categoryDesserts": "Desserts",
+      "categoryOther": "Autre",
+      "paymentTypes": "Moyens de paiement",
+      "paymentCash": "Espèces",
+      "paymentCard": "Carte",
+      "paymentOther": "Autre",
+      "topProducts": "Meilleurs produits",
+      "cols": {
+        "product": "Produit",
+        "orders": "Commandes",
+        "revenue": "Revenus"
+      },
+      "loadError": "Impossible de charger les analytiques.",
+      "retry": "Réessayer"
     },
     "clients": {
       "title": "Clients",
@@ -739,6 +872,10 @@
       "viewOrders": "Voir les commandes",
       "name": "Nom",
       "email": "Email",
+      "phone": "Téléphone",
+      "phonePlaceholder": "ex. +1 555 123 4567",
+      "address": "Adresse",
+      "addressPlaceholder": "ex. 123 Rue Principale",
       "createdAt": "Créé",
       "active": "Actif",
       "inactive": "Inactif",
@@ -789,6 +926,11 @@
       "cancelWarning": "Cette action annulera le paiement. Elle est irréversible.",
       "cancelReasonLabel": "Raison",
       "cancelConfirm": "Annuler le paiement",
+      "editTitle": "Modifier le paiement",
+      "deleteTitle": "Supprimer le paiement",
+      "deleteWarning": "Supprimer ce paiement rouvrira la commande associée. Cette action est irréversible.",
+      "deleteConfirm": "Supprimer le paiement",
+      "deleteOrderRef": "Commande #{{orderId}}",
       "failureReason": {
         "WRONG_AMOUNT": "Montant incorrect",
         "WRONG_PAYMENT_METHOD": "Moyen de paiement incorrect",
@@ -805,6 +947,110 @@
         "noMethods": "Aucun moyen de paiement disponible",
         "errorRequired": "Veuillez remplir tous les champs obligatoires."
       }
+    },
+    "sectors": {
+      "title": "Secteurs",
+      "loadError": "Impossible de charger les secteurs.",
+      "retry": "Réessayer",
+      "create": "Nouveau secteur",
+      "name": "Nom",
+      "namePlaceholder": "ex. Terrasse",
+      "empty": {
+        "title": "Aucun secteur pour l'instant",
+        "description": "Cette organisation n'a pas encore de secteurs configurés."
+      }
+    },
+    "tables": {
+      "title": "Tables",
+      "editMode": "Faites glisser les tables pour les réorganiser, puis enregistrez la disposition.",
+      "saveLayout": "Enregistrer la disposition",
+      "loadError": "Impossible de charger les tables.",
+      "retry": "Réessayer",
+      "create": "Nouvelle table",
+      "edit": "Modifier la table",
+      "name": "Nom",
+      "namePlaceholder": "ex. Table 1",
+      "capacity": "Capacité",
+      "capacityPlaceholder": "ex. 4",
+      "shapeLabel": "Forme",
+      "statusLabel": "Statut",
+      "empty": {
+        "title": "Aucune table pour l'instant",
+        "description": "Ce secteur n'a pas encore de tables configurées."
+      },
+      "status": {
+        "FREE": "Libre",
+        "OCCUPIED": "Occupée",
+        "RESERVED": "Réservée"
+      },
+      "shape": {
+        "SQUARE": "Carrée",
+        "RECTANGLE": "Rectangulaire",
+        "CIRCLE": "Ronde"
+      }
+    }
+  },
+  "cashSession": {
+    "status": {
+      "OPEN": "Ouverte",
+      "CLOSED": "Fermée"
+    },
+    "topBar": {
+      "open": "Ouvrir la caisse",
+      "close": "Fermer la caisse"
+    },
+    "open": {
+      "title": "Ouvrir la caisse",
+      "description": "Saisissez le montant initial en espèces pour ce service.",
+      "openingCashLabel": "Fonds de caisse initial",
+      "confirm": "Ouvrir la caisse",
+      "invalidAmount": "Saisissez un montant valide"
+    },
+    "close": {
+      "title": "Fermer la caisse",
+      "description": "Comptez les espèces physiques dans le tiroir et saisissez le total.",
+      "loadingPreview": "Calcul des espèces attendues…",
+      "expectedCashPreview": "Espèces attendues (estimation)",
+      "countedCashLabel": "Espèces comptées",
+      "notesLabel": "Notes (facultatif)",
+      "confirm": "Fermer la caisse",
+      "done": "Terminé",
+      "invalidAmount": "Saisissez un montant valide",
+      "closedBadge": "Caisse fermée",
+      "expectedCash": "Espèces attendues",
+      "countedCash": "Espèces comptées",
+      "discrepancy": "Écart",
+      "unclassifiedWarning": "{{amount}} de paiements sans méthode identifiée n'ont pas été inclus dans les espèces attendues.",
+      "noCashMethodWarning": "Cette organisation n'a aucun moyen de paiement marqué comme espèces — les espèces attendues peuvent être incorrectes."
+    },
+    "list": {
+      "title": "Clôtures de caisse",
+      "empty": "Aucune clôture de caisse pour l'instant",
+      "emptyDescription": "Les services que vous ouvrez apparaîtront ici.",
+      "stillOpen": "Service en cours",
+      "openingCash": "Fonds de caisse initial",
+      "countedCash": "Espèces comptées",
+      "discrepancy": "Écart"
+    },
+    "report": {
+      "title": "Ticket Z",
+      "window": "Du {{from}} au {{to}}",
+      "openingCash": "Fonds de caisse initial",
+      "expectedCash": "Espèces attendues",
+      "countedCash": "Espèces comptées",
+      "discrepancy": "Écart",
+      "ordersSection": "Commandes",
+      "totalOrders": "Total des commandes",
+      "completedOrders": "Terminées",
+      "cancelledOrders": "Annulées",
+      "paymentsSection": "Paiements",
+      "grandTotal": "Total général",
+      "cashTotal": "Total en espèces",
+      "noPayments": "Aucun paiement durant ce service",
+      "paymentCount_one": "{{count}} paiement",
+      "paymentCount_other": "{{count}} paiements",
+      "cashBadge": "Espèces",
+      "unclassifiedWarning": "{{amount}} de paiements sans méthode identifiée."
     }
   },
   "account": {

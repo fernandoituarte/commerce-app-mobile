@@ -7,7 +7,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useResetPassword } from "../hooks/useAuth";
 import { Button, Input } from "../../../shared/components";
-import { colors } from "../../../core/theme";
+import { colors, fonts } from "../../../core/theme";
 
 type ResetForm = {
   code: string;
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 30,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.text.light,
   },
   subtitle: {
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
     textAlign: "center",
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
     color: colors.primary[600],
   },
 });

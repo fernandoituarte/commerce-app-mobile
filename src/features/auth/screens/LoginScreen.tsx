@@ -9,7 +9,7 @@ import { useLogin } from "../hooks/useAuth";
 import { useGoogleAuth } from "../hooks/useGoogleAuth";
 import { Button, Input } from "../../../shared/components";
 import { ConfirmDialog } from "@/shared/components/ui";
-import { colors } from "../../../core/theme";
+import { colors, fonts } from "../../../core/theme";
 import { logger } from "../../../core/config/logger";
 import { AUTH_ERROR_CODES } from "../api/auth-error-codes";
 import { setRestoreIntent } from "../restore-intent";
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 30,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.text.light,
   },
   subtitle: {
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   },
   footerLink: {
     fontSize: 14,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
     color: colors.primary[600],
   },
 });

@@ -5,6 +5,7 @@ import { useUpdateProduct } from "../hooks";
 import { mapProductToForm } from "../helpers/product.helpers";
 import { ProductForm, type ProductFormRef } from "./product-form";
 import type { Product, ProductPayload } from "../types";
+import { mediaService } from "@/features/media/api/media.service";
 
 interface EditProductModalProps {
   product: Product | null;
@@ -17,7 +18,16 @@ export function EditProductModal({ product, onClose }: EditProductModalProps) {
   const mutation = useUpdateProduct(product?.id ?? "");
 
   const handleFormSubmit = (payload: ProductPayload) => {
-    mutation.mutate(payload, { onSuccess: onClose });
+    const oldKey = product?.image?.key ?? "";
+    mutation.mutate(payload, {
+      onSuccess: () => {
+        formRef.current?.markImageSaved();
+        if (oldKey && payload.imageKey !== oldKey) {
+          mediaService.delete(oldKey).catch(() => {});
+        }
+        onClose();
+      },
+    });
   };
 
   if (!product) return null;

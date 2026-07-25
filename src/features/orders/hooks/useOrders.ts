@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { useAppSelector } from "../../../core/store/hooks";
 import type {
@@ -11,12 +11,41 @@ import type {
   OrderParams,
   Orders,
   Order,
+  AvailableSlot,
 } from "../types";
 import { ordersService } from "../api/orders.service";
 import { paymentsService } from "../../payments/api/payments.service";
 import type { CreateManualPaymentDto } from "../../payments/types";
+import { deriveOrderStatus } from "../utils/deriveOrderStatus";
 
 const ORDERS_KEY = "orders";
+// Matches the "tables" query key prefix used by src/features/tables/hooks —
+// invalidated here (rather than imported) to avoid a cross-feature dependency.
+// Dine-in orders occupy/release a table as a side effect of order mutations,
+// so the tables cache must be refreshed whenever that can happen.
+const TABLES_KEY = "tables";
+
+// Re-syncs order.status after item mutations (add/remove/send-to-kitchen) per
+// the PENDING <-> IN_PROGRESS rule in deriveOrderStatus. Non-fatal on failure
+// — the item mutation itself already succeeded; a stale status self-corrects
+// on the next fetch/invalidate.
+async function resyncOrderStatus(
+  queryClient: QueryClient,
+  currentOrganizationId: string | null | undefined,
+  orderId: string,
+  order: Order,
+) {
+  const nextStatus = deriveOrderStatus(order.items, order.status);
+  if (!nextStatus) return;
+
+  try {
+    const resynced = await ordersService.updateOrder(orderId, { status: nextStatus });
+    queryClient.setQueryData([ORDERS_KEY, currentOrganizationId, orderId], resynced);
+  } catch {
+    // Swallow — see comment above.
+  }
+  queryClient.invalidateQueries({ queryKey: [ORDERS_KEY, currentOrganizationId] });
+}
 
 // ─── useOrders ───────────────────────────────────────────────
 
@@ -44,6 +73,19 @@ export function useOrderDetails(orderId: string) {
   });
 }
 
+// ─── useAvailableSlots ───────────────────────────────────────
+// date must be a "YYYY-MM-DD" string (local calendar day being scheduled for).
+
+export function useAvailableSlots(date: string | null) {
+  const { currentOrganizationId } = useAppSelector((state) => state.organization);
+
+  return useQuery<AvailableSlot[], Error>({
+    queryKey: [ORDERS_KEY, currentOrganizationId, "available-slots", date],
+    enabled: Boolean(date) && Boolean(currentOrganizationId),
+    queryFn: () => ordersService.getAvailableSlots(date as string),
+  });
+}
+
 // ─── useCreatePosOrder ───────────────────────────────────────
 
 export function useCreatePosOrder() {
@@ -54,10 +96,14 @@ export function useCreatePosOrder() {
 
   return useMutation<Order, Error, CreatePosOrderDto>({
     mutationFn: (data) => ordersService.createPosOrder(data),
-    onSuccess: () => {
+    onSuccess: (order) => {
       queryClient.invalidateQueries({
         queryKey: [ORDERS_KEY, currentOrganizationId],
       });
+      // A DINE_IN order flips its table from FREE to OCCUPIED server-side.
+      if (order.tableId) {
+        queryClient.invalidateQueries({ queryKey: [TABLES_KEY, currentOrganizationId] });
+      }
     },
   });
 }
@@ -90,11 +136,17 @@ export function useUpdateOrder(orderId: string) {
 
   return useMutation<Order, Error, UpdateOrderDto>({
     mutationFn: (data) => ordersService.updateOrder(orderId, data),
-    onSuccess: () => {
+    onSuccess: (order) => {
       queryClient.invalidateQueries({ queryKey: [ORDERS_KEY, orderId] });
       queryClient.invalidateQueries({
         queryKey: [ORDERS_KEY, currentOrganizationId],
       });
+      // Completing/cancelling a DINE_IN order releases its table (FREE)
+      // server-side.
+      const isTerminal = order.status === "COMPLETED" || order.status === "CANCELLED";
+      if (isTerminal && order.tableId) {
+        queryClient.invalidateQueries({ queryKey: [TABLES_KEY, currentOrganizationId] });
+      }
     },
   });
 }
@@ -158,7 +210,7 @@ export function useRemoveOrderItem() {
   return useMutation<Order, Error, { orderId: string; itemId: string }>({
     mutationFn: ({ orderId, itemId }) =>
       ordersService.removeItem(orderId, itemId),
-    onSuccess: (updatedOrder, { orderId }) => {
+    onSuccess: async (updatedOrder, { orderId }) => {
       queryClient.setQueryData(
         [ORDERS_KEY, currentOrganizationId, orderId],
         updatedOrder,
@@ -166,6 +218,8 @@ export function useRemoveOrderItem() {
       queryClient.invalidateQueries({
         queryKey: [ORDERS_KEY, currentOrganizationId],
       });
+      // Removing the last unsent item can flip PENDING back to IN_PROGRESS.
+      await resyncOrderStatus(queryClient, currentOrganizationId, orderId, updatedOrder);
     },
   });
 }
@@ -179,7 +233,7 @@ export function useAddOrderItem() {
   return useMutation<Order, Error, { orderId: string; item: CreateOrderItemDto }>({
     mutationFn: ({ orderId, item }) =>
       ordersService.addItem(orderId, item),
-    onSuccess: (updatedOrder, { orderId }) => {
+    onSuccess: async (updatedOrder, { orderId }) => {
       // Update the order detail cache immediately from the response —
       // the center column (OrderDetailPanel) reflects the new item instantly.
       queryClient.setQueryData(
@@ -190,6 +244,9 @@ export function useAddOrderItem() {
       queryClient.invalidateQueries({
         queryKey: [ORDERS_KEY, currentOrganizationId],
       });
+      // A freshly added item always starts NEW (unsent) — an IN_PROGRESS
+      // order must drop back to PENDING.
+      await resyncOrderStatus(queryClient, currentOrganizationId, orderId, updatedOrder);
     },
   });
 }
@@ -230,6 +287,9 @@ export function useCloseOrder(orderId: string) {
     // Refresh the payments cache so amountPaid/remaining reflect the completed state.
     queryClient.invalidateQueries({ queryKey: [PAYMENTS_KEY, currentOrganizationId, orderId] });
     queryClient.invalidateQueries({ queryKey: [PAYMENTS_KEY, currentOrganizationId] });
+    // Closing always moves the order to COMPLETED (terminal), which releases
+    // its table server-side if it had one.
+    queryClient.invalidateQueries({ queryKey: [TABLES_KEY, currentOrganizationId] });
   }, [queryClient, currentOrganizationId, orderId]);
 
   const doPatch = useCallback(async () => {
@@ -279,9 +339,12 @@ export function useSendToKitchen(orderId: string) {
 
   return useMutation<Order, Error, void>({
     mutationFn: () => ordersService.sendToKitchen(orderId),
-    onSuccess: () => {
+    onSuccess: async (updatedOrder) => {
+      queryClient.setQueryData([ORDERS_KEY, currentOrganizationId, orderId], updatedOrder);
       queryClient.invalidateQueries({ queryKey: [ORDERS_KEY, currentOrganizationId, orderId] });
       queryClient.invalidateQueries({ queryKey: [ORDERS_KEY, currentOrganizationId] });
+      // All NEW items just flipped to SENT_TO_KITCHEN — PENDING → IN_PROGRESS.
+      await resyncOrderStatus(queryClient, currentOrganizationId, orderId, updatedOrder);
     },
   });
 }

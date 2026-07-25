@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -12,8 +12,13 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { OrgShell } from "@/shared/components/OrgShell";
-import { Avatar, Badge, Button, Input, Skeleton } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { Badge, Button, Input, Skeleton } from "@/shared/components/ui";
+import { OrgLogoUploader } from "@/features/organization/components/org-logo-uploader";
+import { OpeningHoursEditor } from "@/features/organization/components/opening-hours-editor";
+import { buildOpeningHoursPayload } from "@/features/organization/utils/opening-hours";
+import type { OpeningHours } from "@/features/organization/types";
+import { mediaService } from "@/features/media/api/media.service";
+import { radius, spacing, typography, useTheme, fonts } from "@/core/theme";
 import {
   useGetOrganization,
   useUpdateOrganization,
@@ -45,6 +50,52 @@ export default function OrgProfileScreen() {
   const { data } = useGetOrganization(currentOrganizationId ?? "");
 
   const { mutate: updateOrg, isPending } = useUpdateOrganization();
+
+  const [logoUrl, setLogoUrl] = useState("");
+  const [logoKey, setLogoKey] = useState("");
+
+  // ─── Order scheduling settings ───────────────────────────────────
+  const SCHEDULING_INTERVALS = [5, 10, 15, 30] as const;
+  const [schedulingInterval, setSchedulingInterval] = useState<number>(15);
+  const [maxDishesPerSlot, setMaxDishesPerSlot] = useState("20");
+  const [openingHours, setOpeningHours] = useState<OpeningHours | null>(null);
+  const [openingHoursError, setOpeningHoursError] = useState<string | null>(null);
+  // The org's opening hours / scheduled-order slots are always interpreted
+  // in this device's IANA timezone — sent along on every save.
+  const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // ────────────────────────────────────────────────────────────────
+
+  // Always-current refs for the unmount cleanup (avoids stale closures).
+  const logoKeyRef = useRef("");
+  const savedKeyRef = useRef("");
+  logoKeyRef.current = logoKey;
+
+  // Delete any upload that was never committed to the org on unmount.
+  useEffect(() => {
+    return () => {
+      const k = logoKeyRef.current;
+      if (k && k !== savedKeyRef.current) {
+        mediaService.delete(k).catch(() => {});
+      }
+    };
+  }, []);
+
+  // Save the logo immediately when a new image is picked—don't wait for
+  // the form submit. Delete the old key only after the new one is persisted.
+  function handleLogoChange(url: string, key: string) {
+    const oldKey = logoKey; // capture before state update
+    setLogoUrl(url);
+    setLogoKey(key);
+    updateOrg(
+      { logoUrl: url },
+      {
+        onSuccess: () => {
+          savedKeyRef.current = key;
+          if (oldKey) mediaService.delete(oldKey).catch(() => {});
+        },
+      },
+    );
+  }
 
   // ─── Stripe Connect ─────────────────────────────────────────────
   const [stripeStatus, setStripeStatus] = useState<
@@ -148,12 +199,32 @@ export default function OrgProfileScreen() {
       contactEmail: data.contactEmail,
       contactPhone: data.contactPhone,
     });
+    setLogoUrl(data.logoUrl ?? "");
+    setSchedulingInterval(data.orderSchedulingIntervalMinutes ?? 15);
+    setMaxDishesPerSlot(String(data.maxDishesPerSlot ?? 20));
+    setOpeningHours(data.openingHours ?? null);
   }, [data, reset]);
 
   const orgName = watch("name");
 
   function onSubmit(values: OrgProfileForm) {
-    updateOrg(values);
+    const { value: cleanedHours, invalidDays } = buildOpeningHoursPayload(openingHours);
+    if (invalidDays.length > 0) {
+      const dayLabels = invalidDays
+        .map((day) => t(`org.profile.openingHours.days.${day}`))
+        .join(", ");
+      setOpeningHoursError(t("org.profile.openingHours.invalidTime", { days: dayLabels }));
+      return;
+    }
+    setOpeningHoursError(null);
+
+    updateOrg({
+      ...values,
+      orderSchedulingIntervalMinutes: schedulingInterval,
+      maxDishesPerSlot: Number(maxDishesPerSlot) || 0,
+      openingHours: cleanedHours,
+      timezone: deviceTimezone,
+    });
   }
 
   return (
@@ -166,20 +237,11 @@ export default function OrgProfileScreen() {
         ]}
       >
         <View style={styles.logoRow}>
-          <View style={styles.logoWrap}>
-            <Avatar name={orgName} size="xl" />
-            <Pressable
-              style={({ pressed }) => [
-                styles.cameraBtn,
-                { backgroundColor: theme.primary, borderColor: theme.bg },
-                pressed && { opacity: 0.8 },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={t("org.profile.changeLogo")}
-            >
-              <Ionicons name="camera" size={14} color="#fff" />
-            </Pressable>
-          </View>
+          <OrgLogoUploader
+            logoUrl={logoUrl}
+            name={orgName}
+            onLogoChange={handleLogoChange}
+          />
           <View style={styles.logoMeta}>
             <Text style={[typography.h3, { color: theme.text }]}>
               {data?.name}
@@ -267,6 +329,99 @@ export default function OrgProfileScreen() {
             />
           )}
         />
+      </View>
+
+      {/* Order scheduling section */}
+      <View
+        style={[
+          styles.section,
+          {
+            backgroundColor: theme.surfaceAlt,
+            borderColor: theme.border,
+            width: theme.isTablet ? "80%" : "100%",
+            alignSelf: theme.isTablet ? "center" : "flex-start",
+          },
+        ]}
+      >
+        <View style={styles.stripeHeader}>
+          <Ionicons name="time-outline" size={20} color={theme.primary} />
+          <Text style={[typography.h3, { color: theme.text }]}>
+            {t("org.profile.schedulingSection")}
+          </Text>
+        </View>
+        <Text
+          style={[
+            typography.bodySm,
+            { color: theme.textMuted, marginTop: spacing.xs, marginBottom: spacing.md },
+          ]}
+        >
+          {t("org.profile.schedulingDescription")}
+        </Text>
+
+        <Text style={[typography.bodySm, { color: theme.textMuted, marginBottom: spacing.sm }]}>
+          {t("org.profile.schedulingInterval")}
+        </Text>
+        <View style={styles.intervalRow}>
+          {SCHEDULING_INTERVALS.map((minutes) => {
+            const active = schedulingInterval === minutes;
+            return (
+              <Pressable
+                key={minutes}
+                onPress={() => setSchedulingInterval(minutes)}
+                style={[
+                  styles.intervalChip,
+                  { borderColor: active ? theme.primary : theme.border },
+                  active && { backgroundColor: theme.primarySoft },
+                ]}
+              >
+                <Text
+                  style={[
+                    typography.bodySm,
+                    {
+                      color: active ? theme.primary : theme.text,
+                      fontFamily: fonts.semiBold,
+                    },
+                  ]}
+                >
+                  {t("org.profile.schedulingMinutes", { count: minutes })}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Input
+          label={t("org.profile.maxDishesPerSlot")}
+          value={maxDishesPerSlot}
+          onChangeText={setMaxDishesPerSlot}
+          keyboardType="number-pad"
+          style={{ marginTop: spacing.md }}
+        />
+
+        <View style={[styles.divider, { backgroundColor: theme.border }]} />
+
+        <OpeningHoursEditor
+          value={openingHours}
+          onChange={(hours) => {
+            setOpeningHours(hours);
+            setOpeningHoursError(null);
+          }}
+        />
+
+        <Text
+          style={[
+            typography.caption,
+            { color: theme.textMuted, marginTop: spacing.md },
+          ]}
+        >
+          {t("org.profile.timezoneHint", { zone: deviceTimezone })}
+        </Text>
+
+        {openingHoursError && (
+          <Text style={[typography.caption, { color: theme.danger, marginTop: spacing.sm }]}>
+            {openingHoursError}
+          </Text>
+        )}
       </View>
 
       {/* Stripe section */}
@@ -377,7 +532,7 @@ export default function OrgProfileScreen() {
                 <Text
                   style={[
                     typography.bodySm,
-                    { color: theme.primary, fontWeight: "600" },
+                    { color: theme.primary, fontFamily: fonts.semiBold },
                   ]}
                 >
                   {t("org.profile.stripeManage")}
@@ -493,6 +648,14 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   stripeSection: {},
+  divider: { height: StyleSheet.hairlineWidth, marginVertical: spacing.md },
+  intervalRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  intervalChip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   stripeHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   stripeId: {
     flexDirection: "row",

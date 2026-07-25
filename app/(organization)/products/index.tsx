@@ -1,76 +1,111 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 import { OrgShell } from "@/shared/components/OrgShell";
 import { FloatingAction } from "@/shared/components/ui";
 import { useSubscriptionAccess } from "@/features/subscription/hooks/useSubscriptionAccess";
-import { useGetProducts } from "@/features/products/product/hooks";
+import { useGetProducts, useToggleProductActive } from "@/features/products/product/hooks";
 import { ProductsFilters } from "@/features/products/product/components/products-filters";
 import { ProductsTable } from "@/features/products/product/components/products-table";
-import { CreateProductModal } from "@/features/products/product/components/create-product-modal";
-import { EditProductModal } from "@/features/products/product/components/edit-product-modal";
 import { DeleteProductDialog } from "@/features/products/product/components/delete-product-dialog";
-import type { Product } from "@/features/products/product/types";
+import type {
+  Product,
+  ProductSortField,
+  ProductStatusFilter,
+  SortOrder,
+} from "@/features/products/product/types";
 import { PRODUCT_LIMIT } from "@/features/products/product/helpers/product.helpers";
+import { View } from "react-native";
+import { useTheme } from "@/core/theme/useTheme";
 
 export default function ProductsScreen() {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const router = useRouter();
   const { canWrite } = useSubscriptionAccess();
 
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
-  const [withDeleted, setWithDeleted] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<ProductStatusFilter>("");
   const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<ProductSortField>("createdAt");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("DESC");
 
-  const [createOpen, setCreateOpen] = useState(false);
-  const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
   const [pendingRestore, setPendingRestore] = useState<Product | null>(null);
 
   useEffect(() => {
     setPage(1);
-  }, [query, categoryFilter, withDeleted]);
+  }, [query, categoryFilter, statusFilter]);
 
-  const { data, isLoading } = useGetProducts({
+  const { data, isLoading, isError, refetch } = useGetProducts({
     search: query || undefined,
     category: categoryFilter || undefined,
-    withDeleted,
+    availability:
+      statusFilter && statusFilter !== "DELETED"
+        ? statusFilter
+        : undefined,
+    onlyDeleted: statusFilter === "DELETED" ? true : undefined,
+    sortBy,
+    sortOrder,
     limit: PRODUCT_LIMIT,
     offset: (page - 1) * PRODUCT_LIMIT,
   });
 
+  const toggleActiveMutation = useToggleProductActive();
+
+  const handleSortChange = (field: ProductSortField) => {
+    if (field === sortBy) {
+      setSortOrder((o) => (o === "ASC" ? "DESC" : "ASC"));
+    } else {
+      setSortBy(field);
+      setSortOrder("ASC");
+    }
+  };
+
   return (
     <OrgShell title={t("org.products.title")} scrollable={false} padded={false}>
-      <ProductsFilters
-        query={query}
-        onQueryChange={setQuery}
-        categoryFilter={categoryFilter}
-        onCategoryChange={setCategoryFilter}
-        withDeleted={withDeleted}
-        onWithDeletedChange={setWithDeleted}
-      />
 
-      <ProductsTable
-        data={data}
-        isLoading={isLoading}
-        page={page}
-        onPageChange={setPage}
-        onEdit={setEditProduct}
-        onDelete={setPendingDelete}
-        onRestore={setPendingRestore}
-        onCreateFirst={() => setCreateOpen(true)}
-        canWrite={canWrite}
-      />
+      <View
+        style={{
+          flex: 1,
+          width: theme.isTablet ? "90%" : "100%",
+          alignSelf: "center",
+        }}
+      >
+        <ProductsFilters
+          query={query}
+          onQueryChange={setQuery}
+          categoryFilter={categoryFilter}
+          onCategoryChange={setCategoryFilter}
+          statusFilter={statusFilter}
+          onStatusChange={setStatusFilter}
+        />
 
-      <FloatingAction onPress={() => setCreateOpen(true)} disabled={!canWrite} />
+        <ProductsTable
+          data={data}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={refetch}
+          page={page}
+          onPageChange={setPage}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSortChange={handleSortChange}
+          onEdit={(product) => router.push(`/(organization)/products/${product.id}/edit`)}
+          onDelete={setPendingDelete}
+          onRestore={setPendingRestore}
+          onToggleActive={(product, next) =>
+            toggleActiveMutation.mutate({ id: product.id, isActive: next })
+          }
+          onCreateFirst={() => router.push("/(organization)/products/create")}
+          canWrite={canWrite}
+        />
+      </View>
 
-      <CreateProductModal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-      />
-
-      <EditProductModal
-        product={editProduct}
-        onClose={() => setEditProduct(null)}
+      <FloatingAction
+        onPress={() => router.push("/(organization)/products/create")}
+        disabled={!canWrite}
       />
 
       <DeleteProductDialog

@@ -13,6 +13,7 @@ export interface PaymentMethod {
   organizationId: string;
   name:           string;
   description?:   string;
+  icon?:          string;
   isActive:       boolean;
   isDefault:      boolean;
   isSystem:       boolean;
@@ -25,6 +26,7 @@ export interface PaymentMethod {
 export interface CreatePaymentMethodDto {
   name:         string;
   description?: string;
+  icon?:        string;
   isActive?:    boolean;
   isDefault?:   boolean;
   sortOrder?:   number;
@@ -33,6 +35,7 @@ export interface CreatePaymentMethodDto {
 export interface UpdatePaymentMethodDto {
   name?:        string;
   description?: string;
+  icon?:        string;
   isActive?:    boolean;
   isDefault?:   boolean;
   sortOrder?:   number;

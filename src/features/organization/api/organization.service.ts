@@ -1,10 +1,20 @@
 import { apiClient } from "../../../core/api/client";
 import { ORGANIZATION_ENDPOINTS } from "./endpoints";
 import { logger } from "../../../core/config/logger";
-import type { Organization, OrganizationMembership } from "../types";
+import type { Organization, OrganizationMembership, OpeningHours } from "../types";
 
 
-export interface CreateOrgDto { name: string; address?: string; contactEmail: string; contactPhone?: string; }
+export interface CreateOrgDto {
+  name: string;
+  address?: string;
+  contactEmail: string;
+  contactPhone?: string;
+  logoUrl?: string;
+  orderSchedulingIntervalMinutes?: number;
+  maxDishesPerSlot?: number;
+  openingHours?: OpeningHours | null;
+  timezone?: string;
+}
 export interface UpdateOrgDto extends Partial<CreateOrgDto> {}
 
 // ─── Organization Service ─────────────────────────────────────────────────

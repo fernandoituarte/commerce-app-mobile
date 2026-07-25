@@ -1,5 +1,13 @@
-import React from "react";
-import { Alert, View, FlatList, StyleSheet, ActivityIndicator, Text, Pressable } from "react-native";
+import React, { useState } from "react";
+import {
+  Alert,
+  View,
+  FlatList,
+  StyleSheet,
+  ActivityIndicator,
+  Text,
+  Pressable,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { CategoryTabs } from "../sections/CategoryTabs";
@@ -11,7 +19,6 @@ import { spacing, typography, useTheme } from "@/core/theme";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 import { useGetProducts } from "@/features/products/product/hooks";
 import { useGetCategories } from "@/features/products/category/hooks";
-import { useGetTags } from "@/features/products/tags/hooks";
 import { useAddOrderItem, useOrderDetails } from "@/features/orders/hooks";
 import { getOrderActions } from "@/features/orders/utils/getOrderActions";
 import type { Product } from "@/features/products/product/types";
@@ -28,23 +35,38 @@ const NUM_COLS = 3;
 //   = 2*GRID_PADDING + NUM_COLS*2*CELL_MARGIN
 // GRID_PADDING = spacing.sm (8), CELL_MARGIN = spacing.xs (4)
 const CELL_OVERHEAD = 2 * spacing.sm + NUM_COLS * 2 * spacing.xs; // 40
+// Cards are slightly wider than tall rather than square.
+const CELL_ASPECT_RATIO = 1.2; // width / height
 
-export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: ProductsPanelProps) {
+export function ProductsPanel({
+  selectedOrderId,
+  canWrite,
+  onAddToOrder,
+}: ProductsPanelProps) {
   const { t } = useTranslation();
   const theme = useTheme();
 
-  const [query, setQuery] = React.useState("");
-  const [categoryId, setCategoryId] = React.useState("all");
-  const [tagId, setTagId] = React.useState("all");
-  const [listWidth, setListWidth] = React.useState(0);
-  // PATH B: product waiting for configuration in the add-item modal
-  const [configProduct, setConfigProduct] = React.useState<Product | null>(null);
-  // Long-press: product being edited via the catalog edit modal
-  const [editProduct, setEditProduct] = React.useState<Product | null>(null);
+  const [query, setQuery] = useState("");
+  const [categoryId, setCategoryIdState] = useState("all");
+  const [tagId, setTagId] = useState("all");
+  const [listWidth, setListWidth] = useState(0);
 
-  // cellSize is square: width = height = one column's share of available space.
+  // Changing category invalidates the previously selected tag — it may not
+  // belong to the newly selected category's tag list.
+  const setCategoryId = (id: string) => {
+    setCategoryIdState(id);
+    setTagId("all");
+  };
+  // PATH B: product waiting for configuration in the add-item modal
+  const [configProduct, setConfigProduct] = useState<Product | null>(null);
+  // Long-press: product being edited via the catalog edit modal
+  const [editProduct, setEditProduct] = useState<Product | null>(null);
+
+  // cellWidth is one column's share of available space; cellHeight is derived
+  // from CELL_ASPECT_RATIO so cards are wider than tall instead of square.
   // Gives every card — including last-row orphans — identical dimensions.
-  const cellSize = listWidth > 0 ? (listWidth - CELL_OVERHEAD) / NUM_COLS : 0;
+  const cellWidth = listWidth > 0 ? (listWidth - CELL_OVERHEAD) / NUM_COLS : 0;
+  const cellHeight = cellWidth / CELL_ASPECT_RATIO;
 
   const debouncedQuery = useDebounce(query, 350);
   const mutation = useAddOrderItem();
@@ -59,7 +81,6 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
   const canAddToOrder = canWrite && canEditItems;
 
   const { data: categoriesData } = useGetCategories({ limit: 100 });
-  const { data: tagsData } = useGetTags({ limit: 100 });
 
   const {
     data: productsData,
@@ -75,7 +96,10 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
   });
 
   const categories = categoriesData?.items ?? [];
-  const tags = tagsData?.items ?? [];
+  const tags =
+    categoryId === "all"
+      ? categories.flatMap((c) => c.tags ?? [])
+      : (categories.find((c) => c.id === categoryId)?.tags ?? []);
   const products = productsData?.items ?? [];
 
   // ── Long-press handler — opens catalog edit modal ─────────────────
@@ -100,7 +124,8 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
       return;
     }
 
-    const isSimple = product.extras.length === 0 && product.ingredients.length === 0;
+    const isSimple =
+      product.extras.length === 0 && product.ingredients.length === 0;
 
     if (isSimple) {
       // PATH A — simple product: add directly, quantity 1.
@@ -116,8 +141,7 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
         },
         {
           onSuccess: () => onAddToOrder?.(),
-          onError: (err) =>
-            Alert.alert(t("pos.addItem.error"), err.message),
+          onError: (err) => Alert.alert(t("pos.addItem.error"), err.message),
         },
       );
     } else {
@@ -147,14 +171,14 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
           unitPrice: configProduct.price,
           quantity,
           extras: selectedExtras.map((e) => ({
-            extraId: e.id,    // product extra.id  → extraId
+            extraId: e.id, // product extra.id  → extraId
             name: e.name,
             price: e.price,
-            quantity: 1,      // toggle behavior — one of each selected extra
+            quantity: 1, // toggle behavior — one of each selected extra
           })),
           removedIngredients: removedIngredients.map((i) => ({
-            ingredientId: i.id,         // product ingredient.id   → ingredientId
-            ingredientName: i.name,     // product ingredient.name → ingredientName
+            ingredientId: i.id, // product ingredient.id   → ingredientId
+            ingredientName: i.name, // product ingredient.name → ingredientName
           })),
         },
       },
@@ -174,7 +198,15 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
       onLayout={(e) => setListWidth(e.nativeEvent.layout.width)}
     >
       {/* Category tabs (primary) + tag chips (secondary) */}
-      <View style={[styles.tabs, { backgroundColor: theme.surfaceAlt, borderBottomColor: theme.border }]}>
+      <View
+        style={[
+          styles.tabs,
+          {
+            backgroundColor: theme.bg,
+            height: 96.5,
+          },
+        ]}
+      >
         <CategoryTabs
           categories={categories}
           selectedId={categoryId}
@@ -187,7 +219,7 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
       </View>
 
       {/* Search */}
-      <View style={[styles.searchWrap, { borderBottomColor: theme.border }]}>
+      <View style={styles.searchWrap}>
         <SearchBar
           value={query}
           onChangeText={setQuery}
@@ -202,8 +234,17 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
         </View>
       ) : isError ? (
         <View style={styles.center}>
-          <Ionicons name="cloud-offline-outline" size={32} color={theme.textMuted} />
-          <Text style={[typography.bodySm, { color: theme.textMuted, textAlign: "center" }]}>
+          <Ionicons
+            name="cloud-offline-outline"
+            size={32}
+            color={theme.textMuted}
+          />
+          <Text
+            style={[
+              typography.bodySm,
+              { color: theme.textMuted, textAlign: "center" },
+            ]}
+          >
             {t("pos.products.error")}
           </Text>
           <Pressable
@@ -228,18 +269,33 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.center}>
-              <Ionicons name="storefront-outline" size={32} color={theme.textMuted} />
-              <Text style={[typography.bodySm, { color: theme.textMuted, textAlign: "center" }]}>
+              <Ionicons
+                name="storefront-outline"
+                size={32}
+                color={theme.textMuted}
+              />
+              <Text
+                style={[
+                  typography.bodySm,
+                  { color: theme.textMuted, textAlign: "center" },
+                ]}
+              >
                 {t("pos.products.empty")}
               </Text>
             </View>
           }
           renderItem={({ item }: { item: Product }) => (
-            <View style={[styles.cell, { width: cellSize, height: cellSize }]}>
+            <View
+              style={[styles.cell, { width: cellWidth, height: cellHeight }]}
+            >
               <ProductCard
                 product={item}
-                onPress={canAddToOrder ? () => handleCardPress(item) : undefined}
-                onLongPress={canWrite ? () => handleCardLongPress(item) : undefined}
+                onPress={
+                  canAddToOrder ? () => handleCardPress(item) : undefined
+                }
+                onLongPress={
+                  canWrite ? () => handleCardLongPress(item) : undefined
+                }
               />
             </View>
           )}
@@ -266,13 +322,13 @@ export function ProductsPanel({ selectedOrderId, canWrite, onAddToOrder }: Produ
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  tabs: { borderBottomWidth: StyleSheet.hairlineWidth },
+  tabs: { alignItems: "center" },
   searchWrap: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   grid: {
+    flexGrow: 1,
     padding: spacing.sm,
     paddingBottom: spacing.xl + spacing.lg,
   },

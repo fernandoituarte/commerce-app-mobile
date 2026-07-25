@@ -9,6 +9,7 @@ import {
   Animated,
   useWindowDimensions,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -34,6 +35,26 @@ export function FormModal({ open, onClose, title, submitLabel = "Save", onSubmit
   const slideY = React.useRef(new Animated.Value(isTablet ? 0 : height * 0.5)).current;
   const scale = React.useRef(new Animated.Value(isTablet ? 0.94 : 1)).current;
 
+  const [keyboardHeight, setKeyboardHeight] = React.useState(0);
+
+  React.useEffect(() => {
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showSub = Keyboard.addListener(showEvent, (e) => setKeyboardHeight(e.endCoordinates.height));
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardHeight(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  // Cap the sheet height so it always fits above the keyboard — otherwise the
+  // fixed 88%-of-screen height pushes the top of the sheet off-screen once
+  // KeyboardAvoidingView shrinks the available space.
+  const baseMaxHeight = height * 0.88;
+  const sheetMaxHeight =
+    keyboardHeight > 0 ? Math.min(baseMaxHeight, height - keyboardHeight - spacing.lg) : baseMaxHeight;
+
   React.useEffect(() => {
     if (open) {
       Animated.parallel([
@@ -58,13 +79,13 @@ export function FormModal({ open, onClose, title, submitLabel = "Save", onSubmit
 
       <KeyboardAvoidingView
         style={styles.container}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         pointerEvents="box-none"
       >
         <Animated.View
           style={[
             styles.sheet,
-            { backgroundColor: t.surfaceAlt, maxHeight: height * 0.88 },
+            { backgroundColor: t.surfaceAlt, maxHeight: sheetMaxHeight },
             isTablet
               ? [styles.sheetTablet, { transform: [{ scale }] }]
               : { transform: [{ translateY: slideY }] },

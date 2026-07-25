@@ -4,5 +4,6 @@ export {
   useGetProductById,
   useGetProducts,
   useRestoreProduct,
+  useToggleProductActive,
   useUpdateProduct,
 } from "./useProducts";

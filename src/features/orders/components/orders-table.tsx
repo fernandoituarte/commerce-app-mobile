@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import { EmptyState, Skeleton } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import { OrderStatusBadge } from "./order-status-badge";
 import type { Orders } from "@/features/orders/types";
 
@@ -21,7 +21,10 @@ export function OrdersTable({ data, isLoading, page, onPageChange }: OrdersTable
   const router = useRouter();
 
   const fmtDate = (d: Date) =>
-    new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(d));
+    new Intl.DateTimeFormat(i18n.language, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(d));
 
   const handlePress = (id: string) =>
     router.push(`/(organization)/sales/orders/${id}`);
@@ -99,13 +102,13 @@ export function OrdersTable({ data, isLoading, page, onPageChange }: OrdersTable
                 pressed && { opacity: 0.75 },
               ]}
             >
-              <Text style={[styles.cell, typography.body, { color: theme.primary, fontWeight: "600" }]}>
+              <Text style={[styles.cell, typography.body, { color: theme.primary, fontFamily: fonts.semiBold }]}>
                 #{o.orderNumber}
               </Text>
               <Text style={[styles.cell, typography.body, { color: theme.text }]} numberOfLines={1}>
                 {o.customerName ?? "—"}
               </Text>
-              <Text style={[styles.cell, typography.body, { color: theme.text, fontWeight: "600" }]}>
+              <Text style={[styles.cell, typography.body, { color: theme.text, fontFamily: fonts.semiBold }]}>
                 {(o.currency ?? "").toUpperCase()} {o.total.toFixed(2)}
               </Text>
               <View style={styles.cell}><OrderStatusBadge status={o.status} /></View>
@@ -138,7 +141,7 @@ export function OrdersTable({ data, isLoading, page, onPageChange }: OrdersTable
         >
           <View style={styles.cardTop}>
             <View>
-              <Text style={[typography.body, { color: theme.text, fontWeight: "600" }]}>
+              <Text style={[typography.body, { color: theme.text, fontFamily: fonts.semiBold }]}>
                 #{o.orderNumber}
               </Text>
               <Text style={[typography.bodySm, { color: theme.textMuted }]}>
@@ -149,13 +152,20 @@ export function OrdersTable({ data, isLoading, page, onPageChange }: OrdersTable
           </View>
           <View style={[styles.cardDivider, { backgroundColor: theme.border }]} />
           <View style={styles.cardBottom}>
-            <OrderStatusBadge status={o.paymentStatus} type="payment" />
-            <Text style={[typography.caption, { color: theme.textMuted }]}>
+            <View style={styles.cardBottomLeft}>
+              <OrderStatusBadge status={o.paymentStatus} type="payment" />
+            </View>
+            <Text
+              style={[styles.cardBottomDate, typography.caption, { color: theme.textMuted }]}
+              numberOfLines={1}
+            >
               {fmtDate(o.createdAt)}
             </Text>
-            <Text style={[typography.h3, { color: theme.text }]}>
-              {(o.currency ?? "").toUpperCase()} {o.total.toFixed(2)}
-            </Text>
+            <View style={styles.cardBottomRight}>
+              <Text style={[typography.h3, { color: theme.text, textAlign: "right" }]}>
+                {(o.currency ?? "").toUpperCase()} {o.total.toFixed(2)}
+              </Text>
+            </View>
           </View>
         </Pressable>
       )}
@@ -169,7 +179,10 @@ const styles = StyleSheet.create({
   orderCard: { padding: spacing.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   cardDivider: { height: StyleSheet.hairlineWidth, marginVertical: spacing.sm },
-  cardBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
+  cardBottom: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  cardBottomLeft: { flex: 1, alignItems: "flex-start" },
+  cardBottomDate: { flexShrink: 0 },
+  cardBottomRight: { flex: 1, alignItems: "flex-end" },
   tableWrap: { padding: spacing.md },
   table: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   tableHeader: { flexDirection: "row", paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },

@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useUserProfile } from "../hooks";
-import { colors, spacing } from "../../../core/theme";
+import { colors, spacing, fonts } from "../../../core/theme";
 import { useSubscription } from "@/features/subscription/hooks";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -303,12 +303,12 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 36,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.primary[600],
   },
   userName: {
     fontSize: 22,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.text.light,
     marginBottom: 4,
   },
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 12,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
   },
   badgeTextSuccess: {
     color: "#16a34a",
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   },
   infoValue: {
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: fonts.medium,
     color: colors.text.light,
     flexShrink: 1,
     textAlign: "right",
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: fonts.semiBold,
     color: colors.error,
   },
 });

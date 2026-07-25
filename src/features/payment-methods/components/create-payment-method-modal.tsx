@@ -4,10 +4,12 @@ import { useTranslation } from "react-i18next";
 import { FormModal, Input } from "@/shared/components/ui";
 import { spacing, typography, useTheme } from "@/core/theme";
 import type { CreatePaymentMethodDto } from "../types";
+import { PaymentMethodIconPicker } from "./payment-method-icon-picker";
 
 const DEFAULT_FORM = {
   name: "",
   description: "",
+  icon: "card-outline",
   isActive: true,
   isDefault: false,
   sortOrder: 0,
@@ -42,6 +44,7 @@ export function CreatePaymentMethodModal({
     onSubmit({
       name: form.name,
       description: form.description || undefined,
+      icon: form.icon,
       isActive: form.isActive,
       isDefault: form.isDefault,
       sortOrder: Number(form.sortOrder) || 0,
@@ -56,6 +59,11 @@ export function CreatePaymentMethodModal({
       submitLabel={t("org.actions.save")}
       onSubmit={handleSubmit}
     >
+      <PaymentMethodIconPicker
+        label={t("org.payment.icon")}
+        value={form.icon}
+        onChange={setField("icon")}
+      />
       <Input
         label={t("org.payment.name")}
         value={form.name}

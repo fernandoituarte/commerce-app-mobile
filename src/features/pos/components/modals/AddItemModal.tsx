@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { FormModal } from "@/shared/components/ui";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 import type { Extra, Ingredient, Product } from "@/features/products/product/types";
 
 export interface AddItemModalConfig {
@@ -155,7 +155,7 @@ export function AddItemModal({
                 <Text style={[typography.body, { color: theme.text, flex: 1, marginLeft: spacing.sm }]}>
                   {extra.name}
                 </Text>
-                <Text style={[typography.bodySm, { color: theme.primary, fontWeight: "600" }]}>
+                <Text style={[typography.bodySm, { color: theme.primary, fontFamily: fonts.semiBold }]}>
                   +${extra.price.toFixed(2)}
                 </Text>
               </Pressable>

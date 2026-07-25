@@ -1,6 +1,6 @@
 import React from "react";
 import { ScrollView, Pressable, Text, View, StyleSheet } from "react-native";
-import { radius, spacing, typography, useTheme } from "@/core/theme";
+import { fonts, radius, spacing, typography, useTheme } from "@/core/theme";
 
 interface IdName {
   id: string;
@@ -51,7 +51,7 @@ export function CategoryTabs({
           <Text
             style={[
               typography.bodySm,
-              { color: selectedId === "all" ? "#fff" : theme.textMuted, fontWeight: "600" },
+              { color: selectedId === "all" ? "#fff" : theme.textMuted, fontFamily: fonts.bold },
             ]}
           >
             {allLabel}
@@ -76,7 +76,7 @@ export function CategoryTabs({
               <Text
                 style={[
                   typography.bodySm,
-                  { color: active ? "#fff" : theme.text, fontWeight: active ? "700" : "400" },
+                  { color: active ? "#fff" : theme.text, fontFamily: fonts.bold },
                 ]}
               >
                 {cat.name}
@@ -86,61 +86,41 @@ export function CategoryTabs({
         })}
       </ScrollView>
 
-      {/* Tag chips (secondary filter) */}
-      {tags.length > 0 && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.subRow}
-          bounces={false}
-        >
-          <Pressable
-            onPress={() => onSelectTag("all")}
-            style={[
-              styles.subChip,
-              {
-                backgroundColor: selectedTagId === "all" ? theme.primarySoft : "transparent",
-                borderColor: selectedTagId === "all" ? theme.primary : theme.border,
-              },
-            ]}
-          >
-            <Text
+      {/* Tag chips (secondary filter) — row always renders, even with 0 tags,
+          so the category row above never shifts/grows depending on tag count. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.subRow}
+        style={styles.subRowContainer}
+        bounces={false}
+      >
+        {tags.map((tag) => {
+          const active = selectedTagId === tag.id;
+          return (
+            <Pressable
+              key={tag.id}
+              onPress={() => onSelectTag(tag.id)}
               style={[
-                typography.caption,
-                { color: selectedTagId === "all" ? theme.primary : theme.textMuted },
+                styles.subChip,
+                {
+                  backgroundColor: active ? theme.primarySoft : "transparent",
+                  borderColor: active ? theme.primary : theme.border,
+                },
               ]}
             >
-              {allLabel}
-            </Text>
-          </Pressable>
-
-          {tags.map((tag) => {
-            const active = selectedTagId === tag.id;
-            return (
-              <Pressable
-                key={tag.id}
-                onPress={() => onSelectTag(tag.id)}
+              <Text
                 style={[
-                  styles.subChip,
-                  {
-                    backgroundColor: active ? theme.primarySoft : "transparent",
-                    borderColor: active ? theme.primary : theme.border,
-                  },
+                  typography.caption,
+                  { color: active ? theme.primary : theme.text, fontFamily: fonts.semiBold },
                 ]}
               >
-                <Text
-                  style={[
-                    typography.caption,
-                    { color: active ? theme.primary : theme.textMuted, fontWeight: active ? "600" : "400" },
-                  ]}
-                >
-                  {tag.name}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      )}
+                {tag.name}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
     </View>
   );
 }
@@ -149,7 +129,7 @@ const styles = StyleSheet.create({
   tabsRow: {
     flexDirection: "row",
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
   },
   tab: {
@@ -158,19 +138,25 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     borderWidth: StyleSheet.hairlineWidth,
+  },
+  // Fixed height = subChip height (paddingVertical 5*2 + caption lineHeight 16 = 26)
+  // + subRow's paddingBottom (spacing.sm = 8). Keeps the row from collapsing
+  // when the selected category has 0 tags.
+  subRowContainer: {
+    height: 34,
   },
   subRow: {
     flexDirection: "row",
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
     paddingBottom: spacing.sm,
   },
   subChip: {
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 5,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
   },
 });

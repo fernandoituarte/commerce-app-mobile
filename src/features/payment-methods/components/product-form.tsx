@@ -2,7 +2,7 @@ import React, { forwardRef, useImperativeHandle, useRef, useState } from "react"
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/shared/components/ui";
-import { spacing, typography, useTheme } from "@/core/theme";
+import { fonts, spacing, typography, useTheme } from "@/core/theme";
 import { mediaService } from "@/features/media/api/media.service";
 import {
   DEFAULT_FORM,
@@ -117,7 +117,7 @@ export const ProductForm = forwardRef<ProductFormRef, ProductFormProps>(
                 : { backgroundColor: theme.dangerSoft, borderColor: theme.danger },
             ]}
           >
-            <Text style={[typography.caption, { fontWeight: "600", color: form.availability === "AVAILABLE" ? theme.primary : theme.danger }]}>
+            <Text style={[typography.caption, { fontFamily: fonts.semiBold, color: form.availability === "AVAILABLE" ? theme.primary : theme.danger }]}>
               {form.availability === "AVAILABLE" ? t("org.products.available") : t("org.products.unavailable")}
             </Text>
           </Pressable>

@@ -1,4 +1,5 @@
 import { PaginationParams } from "@/shared/types/api";
+import { Tag } from "@/features/products/tags/types";
 
 export interface Categories {
   items: Category[];
@@ -15,6 +16,9 @@ export interface Category {
   isActive:    boolean;
   deletedAt:   Date | null;
   ui?:         UI | null;
+  tags:        Tag[];
+  /** Whether products in this category count toward a scheduled slot's kitchen-capacity cap (drinks/pre-prepared items should be false). */
+  countsTowardKitchenCapacity: boolean;
 }
 
 export interface UI {

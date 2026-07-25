@@ -13,11 +13,15 @@ export function PosThreeCol({ left, center, right }: PosThreeColProps) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
 
-  const rightWidth = Math.floor(width * 0.4);
+  const rightWidth = Math.floor(width * 0.38);
   const remaining = width - rightWidth;
   const total = LEFT_COL_WIDTH + CENTER_COL_WIDTH;
   const leftWidth = Math.floor(remaining * (LEFT_COL_WIDTH / total));
   const centerWidth = remaining - leftWidth;
+
+  // When there's no right content (e.g. no order selected), the center
+  // column absorbs the right column's width instead of leaving it blank.
+  const showRight = right != null;
 
   return (
     <View style={styles.root}>
@@ -29,10 +33,16 @@ export function PosThreeCol({ left, center, right }: PosThreeColProps) {
       >
         {left}
       </View>
-      <View style={[styles.col, { width: centerWidth, borderRightColor: theme.border }]}>
+      <View
+        style={[
+          styles.col,
+          { width: showRight ? centerWidth : centerWidth + rightWidth, borderRightColor: theme.border },
+          !showRight && styles.noBorder,
+        ]}
+      >
         {center}
       </View>
-      <View style={[styles.col, { width: rightWidth }]}>{right}</View>
+      {showRight && <View style={[styles.col, { width: rightWidth }]}>{right}</View>}
     </View>
   );
 }
@@ -40,4 +50,5 @@ export function PosThreeCol({ left, center, right }: PosThreeColProps) {
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: "row" },
   col: { borderRightWidth: StyleSheet.hairlineWidth },
+  noBorder: { borderRightWidth: 0 },
 });

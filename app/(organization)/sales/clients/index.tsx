@@ -16,13 +16,15 @@ import { EditCustomerModal } from "@/features/customers/components/edit-customer
 import { PauseCustomerDialog } from "@/features/customers/components/pause-customer-dialog";
 import { PermanentDeleteDialog } from "@/features/customers/components/permanent-delete-dialog";
 import type { Customer } from "@/features/customers/types";
+import { View } from "react-native";
+import { useTheme } from "@/core/theme/useTheme";
 
 const LIMIT = 20;
 
 export default function ClientsScreen() {
   const { t } = useTranslation();
   const { canWrite } = useSubscriptionAccess();
-
+  const theme = useTheme();
   const [query, setQuery] = useState("");
   const [withDeleted, setWithDeleted] = useState(false);
   const [page, setPage] = useState(1);
@@ -30,7 +32,8 @@ export default function ClientsScreen() {
   const [editCustomer, setEditCustomer] = useState<Customer | null>(null);
   const [pendingPause, setPendingPause] = useState<Customer | null>(null);
   const [pendingRestore, setPendingRestore] = useState<Customer | null>(null);
-  const [pendingPermanentDelete, setPendingPermanentDelete] = useState<Customer | null>(null);
+  const [pendingPermanentDelete, setPendingPermanentDelete] =
+    useState<Customer | null>(null);
 
   useEffect(() => {
     setPage(1);
@@ -70,51 +73,62 @@ export default function ClientsScreen() {
 
   return (
     <OrgShell title={t("org.clients.title")} scrollable={false} padded={false}>
-      <CustomersFilters
-        query={query}
-        onQueryChange={setQuery}
-        withDeleted={withDeleted}
-        onWithDeletedChange={setWithDeleted}
-      />
+      <View
+        style={{
+          flex: 1,
+          width: theme.isTablet ? "90%" : "100%",
+          alignSelf: "center",
+        }}
+      >
+        <CustomersFilters
+          query={query}
+          onQueryChange={setQuery}
+          withDeleted={withDeleted}
+          onWithDeletedChange={setWithDeleted}
+        />
 
-      <CustomersTable
-        data={data}
-        isLoading={isLoading}
-        page={page}
-        onPageChange={setPage}
-        onEdit={setEditCustomer}
-        onPause={setPendingPause}
-        onRestore={setPendingRestore}
-        onPermanentDelete={setPendingPermanentDelete}
-        canWrite={canWrite}
-      />
+        <CustomersTable
+          data={data}
+          isLoading={isLoading}
+          page={page}
+          onPageChange={setPage}
+          onEdit={setEditCustomer}
+          onPause={setPendingPause}
+          onRestore={setPendingRestore}
+          onPermanentDelete={setPendingPermanentDelete}
+          canWrite={canWrite}
+        />
 
-      <EditCustomerModal
-        customer={editCustomer}
-        onClose={() => setEditCustomer(null)}
-      />
+        <EditCustomerModal
+          customer={editCustomer}
+          onClose={() => setEditCustomer(null)}
+        />
 
-      <PauseCustomerDialog
-        customer={pendingPause}
-        mode="pause"
-        onOpenChange={(v) => !v && setPendingPause(null)}
-        onConfirm={handlePause}
-      />
+        <PauseCustomerDialog
+          customer={pendingPause}
+          mode="pause"
+          onOpenChange={(v) => !v && setPendingPause(null)}
+          onConfirm={handlePause}
+        />
 
-      <PauseCustomerDialog
-        customer={pendingRestore}
-        mode="restore"
-        onOpenChange={(v) => !v && setPendingRestore(null)}
-        onConfirm={handleRestore}
-      />
+        <PauseCustomerDialog
+          customer={pendingRestore}
+          mode="restore"
+          onOpenChange={(v) => !v && setPendingRestore(null)}
+          onConfirm={handleRestore}
+        />
 
-      <PermanentDeleteDialog
-        customer={pendingPermanentDelete}
-        onOpenChange={(v) => !v && setPendingPermanentDelete(null)}
-        onConfirm={handlePermanentDelete}
-      />
+        <PermanentDeleteDialog
+          customer={pendingPermanentDelete}
+          onOpenChange={(v) => !v && setPendingPermanentDelete(null)}
+          onConfirm={handlePermanentDelete}
+        />
+      </View>
 
-      <FloatingAction onPress={() => setCreateOpen(true)} disabled={!canWrite} />
+      <FloatingAction
+        onPress={() => setCreateOpen(true)}
+        disabled={!canWrite}
+      />
 
       <CreateCustomerModal
         open={createOpen}

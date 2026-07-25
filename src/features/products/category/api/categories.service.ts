@@ -7,6 +7,7 @@ import { apiClient } from "@/core/api/client";
 export interface CreateCategoryDto {
   name: string;
   description?: string;
+  countsTowardKitchenCapacity?: boolean;
   ui?: {
     backgroundColor?: string;
     textColor?: string;

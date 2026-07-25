@@ -39,10 +39,6 @@ export function ProductIngredientsInput({ lines, onChange }: ProductIngredientsI
 
   return (
     <>
-      <Text style={[typography.bodySm, { color: theme.textMuted, marginBottom: spacing.sm }]}>
-        {t("org.products.ingredients")}
-      </Text>
-
       {lines.map((line) => (
         <View key={line.ingredientId} style={[styles.row, { borderColor: theme.border }]}>
           <Ionicons name="leaf-outline" size={14} color={theme.primary} />
@@ -108,7 +104,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    paddingVertical: 8,
+    paddingVertical: 12,
     paddingHorizontal: spacing.sm,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.md,

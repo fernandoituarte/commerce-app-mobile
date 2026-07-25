@@ -16,7 +16,21 @@ export interface Theme {
   danger: string;
   dangerSoft: string;
   success: string;
+  successSoft: string;
   warning: string;
+  info: string;
+  infoSoft: string;
+  divider: string;
+  card: string;
+  cardBorder: string;
+  selectedBg: string;
+  selectedBorder: string;
+  textFaint: string;
+  accent: string;
+  accentSoft: string;
+  accentText: string;
+  statusPending: { bg: string; fg: string };
+  statusReopened: { bg: string; fg: string };
 }
 
 export function useTheme(): Theme {
@@ -37,9 +51,23 @@ export function useTheme(): Theme {
     border: colors.border[scheme],
     primary: colors.primary[isDark ? 400 : 600],
     primarySoft: isDark ? "rgba(96,165,250,0.16)" : colors.primary[50],
-    danger: colors.error,
-    dangerSoft: isDark ? "rgba(239,68,68,0.16)" : "#fef2f2",
-    success: colors.success,
+    danger: colors.danger[scheme],
+    dangerSoft: colors.dangerSoft[scheme],
+    success: colors.successText[scheme],
+    successSoft: colors.successSoft[scheme],
     warning: colors.warning,
+    info: colors.infoText[scheme],
+    infoSoft: colors.infoSoft[scheme],
+    divider: colors.divider[scheme],
+    card: colors.card[scheme],
+    cardBorder: colors.cardBorder[scheme],
+    selectedBg: colors.selectedBg[scheme],
+    selectedBorder: colors.selectedBorder[scheme],
+    textFaint: colors.textFaint[scheme],
+    accent: colors.accent[scheme],
+    accentSoft: colors.accentSoft[scheme],
+    accentText: colors.accentText[scheme],
+    statusPending: colors.statusPending[scheme],
+    statusReopened: colors.statusReopened[scheme],
   };
 }

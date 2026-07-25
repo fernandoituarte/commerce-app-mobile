@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import { typography, useTheme } from "../../../core/theme";
+import { SvgUri } from "react-native-svg";
 
 type Size = "sm" | "md" | "lg" | "xl";
 
@@ -27,13 +28,35 @@ export function Avatar({ name, uri, size = "md" }: AvatarProps) {
   const t = useTheme();
   const d = sizes[size];
 
+  const isSvg =
+    uri?.toLowerCase().includes(".svg") || uri?.includes("image/svg+xml");
   if (uri) {
+    if (isSvg) {
+      return (
+        <View
+          style={{
+            width: d,
+            height: d,
+            borderRadius: d / 2,
+            overflow: "hidden",
+            backgroundColor: t.surface,
+          }}
+        >
+          <SvgUri uri={uri} width="100%" height="100%" />
+        </View>
+      );
+    }
     return (
       <Image
         source={{ uri }}
         style={[
           styles.base,
-          { width: d, height: d, borderRadius: d / 2, backgroundColor: t.surface },
+          {
+            width: d,
+            height: d,
+            borderRadius: d / 2,
+            backgroundColor: t.surface,
+          },
         ]}
       />
     );
@@ -53,10 +76,7 @@ export function Avatar({ name, uri, size = "md" }: AvatarProps) {
       ]}
     >
       <Text
-        style={[
-          typography.h1,
-          { color: t.primary, fontSize: fontSizes[size] },
-        ]}
+        style={[typography.h1, { color: t.primary, fontSize: fontSizes[size] }]}
       >
         {initials(name)}
       </Text>

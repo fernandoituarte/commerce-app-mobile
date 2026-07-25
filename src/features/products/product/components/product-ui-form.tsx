@@ -10,7 +10,7 @@ interface ProductUIFormProps {
   backgroundColor: string;
   textColor: string;
   badge: string;
-  highlight: boolean;
+  // highlight: boolean;
   sortOrder: string;
   onBgColorChange: (c: string) => void;
   onTextColorChange: (c: string) => void;
@@ -23,7 +23,7 @@ export function ProductUIForm({
   backgroundColor,
   textColor,
   badge,
-  highlight,
+  // highlight,
   sortOrder,
   onBgColorChange,
   onTextColorChange,
@@ -46,7 +46,7 @@ export function ProductUIForm({
             onPress={() => onBgColorChange(c)}
             style={[styles.swatch, { backgroundColor: c }, backgroundColor === c && styles.selected]}
           >
-            {backgroundColor === c && <Ionicons name="checkmark" size={14} color="#fff" />}
+            {backgroundColor === c && <Ionicons name="checkmark" size={16} color="#fff" />}
           </Pressable>
         ))}
       </View>
@@ -66,7 +66,7 @@ export function ProductUIForm({
             ]}
           >
             {textColor === c && (
-              <Ionicons name="checkmark" size={14} color={c === "#ffffff" ? "#000" : "#fff"} />
+              <Ionicons name="checkmark" size={16} color={c === "#ffffff" ? "#000" : "#fff"} />
             )}
           </Pressable>
         ))}
@@ -79,7 +79,7 @@ export function ProductUIForm({
         placeholder={t("org.products.badgePlaceholder")}
       />
 
-      <View style={styles.toggleRow}>
+      {/* <View style={styles.toggleRow}>
         <View style={{ flex: 1 }}>
           <Text style={[typography.body, { color: theme.text }]}>{t("org.products.highlight")}</Text>
           <Text style={[typography.caption, { color: theme.textMuted }]}>{t("org.products.highlightHint")}</Text>
@@ -89,7 +89,7 @@ export function ProductUIForm({
           onValueChange={onHighlightChange}
           trackColor={{ false: theme.border, true: theme.primary }}
         />
-      </View>
+      </View> */}
 
       <Input
         label={t("org.products.sortOrder")}
@@ -104,7 +104,7 @@ export function ProductUIForm({
 
 const styles = StyleSheet.create({
   colorGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginBottom: spacing.md },
-  swatch: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  swatch: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   selected: { borderWidth: 3, borderColor: "#fff", shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 4, elevation: 4 },
   toggleRow: {
     flexDirection: "row",

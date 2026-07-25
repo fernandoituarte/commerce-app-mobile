@@ -6,6 +6,7 @@ import { logger } from "@/core/config/logger";
 
 export interface CreateTagDto {
   name: string;
+  categoryId: string;
   ui?: {
     backgroundColor?: string;
     textColor?:       string;

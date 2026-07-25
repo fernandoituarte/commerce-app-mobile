@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormModal, Input } from "@/shared/components/ui";
+import { AddressAutocompleteInput, FormModal, Input } from "@/shared/components/ui";
 import { useCreateCustomer } from "@/features/customers/hooks";
 
 interface CreateCustomerModalProps {
@@ -8,7 +8,7 @@ interface CreateCustomerModalProps {
   onClose: () => void;
 }
 
-const DEFAULT_FORM = { name: "", email: "" };
+const DEFAULT_FORM = { name: "", email: "", phone: "", address: "" };
 const DEFAULT_ERRORS = { name: "", email: "" };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,7 +40,12 @@ export function CreateCustomerModal({ open, onClose }: CreateCustomerModalProps)
   const handleSubmit = () => {
     if (!validate()) return;
     createMutation.mutate(
-      { name: form.name.trim(), email: form.email.trim() },
+      {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim() || undefined,
+        address: form.address.trim() || undefined,
+      },
       { onSuccess: handleClose },
     );
   };
@@ -67,6 +72,19 @@ export function CreateCustomerModal({ open, onClose }: CreateCustomerModalProps)
         placeholder={t("common.emailPlaceholder")}
         keyboardType="email-address"
         error={errors.email}
+      />
+      <Input
+        label={t("org.clients.phone")}
+        value={form.phone}
+        onChangeText={(v) => setForm((f) => ({ ...f, phone: v }))}
+        placeholder={t("org.clients.phonePlaceholder")}
+        keyboardType="phone-pad"
+      />
+      <AddressAutocompleteInput
+        label={t("org.clients.address")}
+        value={form.address}
+        onChangeText={(v) => setForm((f) => ({ ...f, address: v }))}
+        placeholder={t("org.clients.addressPlaceholder")}
       />
     </FormModal>
   );

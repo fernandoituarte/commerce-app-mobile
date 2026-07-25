@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { OrgShell } from "@/shared/components/OrgShell";
-import { FloatingAction } from "@/shared/components/ui";
 import { useSubscriptionAccess } from "@/features/subscription/hooks/useSubscriptionAccess";
-import {
-  useCancelPayment,
-  useGetPayments,
-} from "@/features/payments/hooks";
-import { FailureReason, PaymentStatus } from "@/features/payments/types";
+import { useGetPayments } from "@/features/payments/hooks";
+import { PaymentStatus } from "@/features/payments/types";
 import type { Payment } from "@/features/payments/types";
 import { PaymentsFilters } from "@/features/payments/components/payments-filters";
 import { PaymentsTable } from "@/features/payments/components/payments-table";
-import { CreatePaymentModal } from "@/features/payments/components/create-payment-modal";
-import { CancelPaymentDialog } from "@/features/payments/components/cancel-payment-dialog";
+import { EditPaymentModal } from "@/features/payments/components/edit-payment-modal";
+import { DeletePaymentDialog } from "@/features/payments/components/delete-payment-dialog";
+import { View } from "react-native";
+import { useTheme } from "@/core/theme/useTheme";
 
 // ─── Constants ────────────────────────────────────────────────────
 
@@ -23,12 +21,12 @@ const LIMIT = 20;
 export default function PaymentsScreen() {
   const { t } = useTranslation();
   const { canWrite } = useSubscriptionAccess();
-
+  const theme = useTheme();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [pendingCancel, setPendingCancel] = useState<Payment | null>(null);
+  const [pendingEdit, setPendingEdit] = useState<Payment | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Payment | null>(null);
 
   useEffect(() => {
     setPage(1);
@@ -41,46 +39,50 @@ export default function PaymentsScreen() {
     offset: (page - 1) * LIMIT,
   });
 
-  const cancelMutation = useCancelPayment();
-
-  const handleCancel = (reason: FailureReason) => {
-    if (!pendingCancel) return;
-    cancelMutation.mutate(
-      { id: pendingCancel.id, data: { failureReason: reason } },
-      { onSuccess: () => setPendingCancel(null) },
-    );
-  };
-
   return (
     <OrgShell
       title={t("org.paymentsPage.title")}
       scrollable={false}
       padded={false}
     >
-      {/* ── Filters ─────────────────────────────────────────────── */}
-      <PaymentsFilters
-        query={query}
-        onQueryChange={setQuery}
-        status={status}
-        onStatusChange={setStatus}
-      />
+      <View
+        style={{
+          flex: 1,
+          width: theme.isTablet ? "90%" : "100%",
+          alignSelf: "center",
+        }}
+      >
+        {/* ── Filters ─────────────────────────────────────────────── */}
+        <PaymentsFilters
+          query={query}
+          onQueryChange={setQuery}
+          status={status}
+          onStatusChange={setStatus}
+        />
 
-      {/* ── List ────────────────────────────────────────────────── */}
-      <PaymentsTable
-        data={data}
-        isLoading={isLoading}
-        page={page}
-        onPageChange={setPage}
-        onCancel={setPendingCancel}
-        canWrite={canWrite}
-      />
+        {/* ── List ────────────────────────────────────────────────── */}
+        <PaymentsTable
+          data={data}
+          isLoading={isLoading}
+          page={page}
+          onPageChange={setPage}
+          onEdit={setPendingEdit}
+          canWrite={canWrite}
+        />
 
-      {/* ── Cancel dialog ────────────────────────────────────────── */}
-      <CancelPaymentDialog
-        payment={pendingCancel}
-        onClose={() => setPendingCancel(null)}
-        onConfirm={handleCancel}
-      />
+        {/* ── Edit modal ───────────────────────────────────────────── */}
+        <EditPaymentModal
+          payment={pendingEdit}
+          onClose={() => setPendingEdit(null)}
+          onDelete={(payment) => setPendingDelete(payment)}
+        />
+
+        {/* ── Delete + reopen dialog ───────────────────────────────── */}
+        <DeletePaymentDialog
+          payment={pendingDelete}
+          onClose={() => setPendingDelete(null)}
+        />
+      </View>
     </OrgShell>
   );
 }

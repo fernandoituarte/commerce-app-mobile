@@ -8,6 +8,7 @@ import type {
   PaymentsFilters,
   CreateManualPaymentDto,
   CancelPaymentDto,
+  UpdatePaymentDto,
 } from "../types";
 
 // ─── Payments Service ─────────────────────────────────────────────
@@ -39,6 +40,16 @@ export const paymentsService = {
       PAYMENT_ENDPOINTS.FIND_ONE(id),
     );
     logger.log("PAYMENTS", `Fetch payment ${id} - success`);
+    return res.data;
+  },
+
+  async updatePayment(id: string, data: UpdatePaymentDto): Promise<Payment> {
+    logger.log("PAYMENTS", `Update payment ${id} - started`);
+    const res = await apiClient.patch<Payment>(
+      PAYMENT_ENDPOINTS.UPDATE(id),
+      data,
+    );
+    logger.log("PAYMENTS", `Update payment ${id} - success`);
     return res.data;
   },
 
