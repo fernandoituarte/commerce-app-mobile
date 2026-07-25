@@ -16,6 +16,13 @@ export const colors = {
     800: "#48399e",
     900: "#392e7a",
   },
+  // Fill sólido de Button variant="primary". Fijo en ambos schemes: dark
+  // usa primary[400] para texto/acento (contraste vs fondo), pero como
+  // relleno con texto encima eso da 2.59:1 (falla WCAG AA) — primary[600]
+  // fijo da 4.63:1 en los dos schemes.
+  primaryFill: "#7360e6",
+  // Texto/ícono sobre `primaryFill`. Plano porque `primaryFill` también lo es.
+  onPrimary: "#ffffff",
   background: {
     light: "#fbfbfd",
     dark: "#0a0a0a", // negro neutro, sin tinte azul

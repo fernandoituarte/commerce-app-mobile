@@ -8,7 +8,7 @@ import {
   type ViewStyle,
   type TextStyle,
 } from "react-native";
-import { colors, fonts } from "../../../core/theme";
+import { fonts, useTheme, type Theme } from "../../../core/theme";
 
 // ─── Props ────────────────────────────────────────────────────────
 
@@ -20,21 +20,40 @@ interface ButtonProps extends TouchableOpacityProps {
   fullWidth?: boolean;
 }
 
-// ─── Style Maps ───────────────────────────────────────────────────
+// ─── Style Maps (depend on theme, so built per-render) ─────────────
 
-const containerVariants: Record<string, ViewStyle> = {
-  primary: { backgroundColor: colors.primary[600] },
-  secondary: { backgroundColor: "#475569" },
-  outline: { borderWidth: 2, borderColor: colors.primary[600], backgroundColor: "transparent" },
-  ghost: { backgroundColor: "transparent" },
-};
+function getContainerVariants(theme: Theme): Record<string, ViewStyle> {
+  return {
+    primary: { backgroundColor: theme.primaryFill },
+    secondary: {
+      backgroundColor: theme.surfaceAlt,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
+    },
+    outline: { borderWidth: 2, borderColor: theme.primary, backgroundColor: "transparent" },
+    ghost: { backgroundColor: "transparent" },
+  };
+}
 
-const textVariants: Record<string, TextStyle> = {
-  primary: { color: "#ffffff" },
-  secondary: { color: "#ffffff" },
-  outline: { color: colors.primary[600] },
-  ghost: { color: colors.primary[600] },
-};
+function getTextVariants(theme: Theme): Record<string, TextStyle> {
+  return {
+    primary: { color: theme.onPrimary },
+    secondary: { color: theme.text },
+    outline: { color: theme.primary },
+    ghost: { color: theme.primary },
+  };
+}
+
+function getLoadingColor(theme: Theme, variant: string): string {
+  switch (variant) {
+    case "primary":
+      return theme.onPrimary;
+    case "secondary":
+      return theme.text;
+    default:
+      return theme.primary;
+  }
+}
 
 const sizeVariants: Record<string, ViewStyle> = {
   sm: { paddingVertical: 8, paddingHorizontal: 16 },
@@ -60,7 +79,10 @@ export function Button({
   style,
   ...rest
 }: ButtonProps) {
+  const theme = useTheme();
   const isDisabled = disabled || loading;
+  const containerVariants = getContainerVariants(theme);
+  const textVariants = getTextVariants(theme);
 
   return (
     <TouchableOpacity
@@ -77,10 +99,7 @@ export function Button({
       {...rest}
     >
       {loading ? (
-        <ActivityIndicator
-          color={variant === "primary" || variant === "secondary" ? "#fff" : colors.primary[600]}
-          size="small"
-        />
+        <ActivityIndicator color={getLoadingColor(theme, variant)} size="small" />
       ) : (
         <Text
           style={[styles.text, textVariants[variant], textSizeVariants[size]]}

@@ -13,6 +13,8 @@ export interface Theme {
   border: string;
   primary: string;
   primarySoft: string;
+  primaryFill: string;
+  onPrimary: string;
   danger: string;
   dangerSoft: string;
   success: string;
@@ -51,6 +53,8 @@ export function useTheme(): Theme {
     border: colors.border[scheme],
     primary: colors.primary[isDark ? 400 : 600],
     primarySoft: isDark ? "rgba(96,165,250,0.16)" : colors.primary[50],
+    primaryFill: colors.primaryFill,
+    onPrimary: colors.onPrimary,
     danger: colors.danger[scheme],
     dangerSoft: colors.dangerSoft[scheme],
     success: colors.successText[scheme],
