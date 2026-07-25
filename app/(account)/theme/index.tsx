@@ -8,10 +8,11 @@ import {
   SettingsGroup,
   SettingsRow,
 } from "@/shared/components/ui";
-import { spacing, typography, useTheme } from "@/core/theme";
+import { radius, spacing, typography, useTheme } from "@/core/theme";
 import { useAppDispatch, useAppSelector } from "@/core/store/hooks";
 import { setThemeMode } from "@/core/store/slices/themeSlice";
 import { storage } from "@/shared/utils/storage";
+import { logger } from "@/core/config/logger";
 
 type Mode = "system" | "light" | "dark";
 
@@ -31,7 +32,9 @@ export default function ThemeScreen() {
 
   function handleSelectMode(opt: Mode) {
     dispatch(setThemeMode(opt));
-    storage.setThemeMode(opt);
+    storage.setThemeMode(opt).catch((err) => {
+      logger.error("THEME", `Failed to persist theme mode "${opt}"`, err);
+    });
   }
 
   return (
@@ -47,7 +50,7 @@ export default function ThemeScreen() {
         {t("account.theme.description")}
       </Text>
 
-      <SettingsGroup>
+      <SettingsGroup role="radiogroup">
         {options.map((opt) => (
           <SettingsRow
             key={opt}
@@ -56,25 +59,7 @@ export default function ThemeScreen() {
             subtitle={t(`account.theme.subtitles.${opt}`)}
             onPress={() => handleSelectMode(opt)}
             chevron={false}
-            right={
-              <View
-                style={[
-                  styles.radio,
-                  {
-                    borderColor: mode === opt ? theme.primary : theme.border,
-                  },
-                ]}
-              >
-                {mode === opt ? (
-                  <View
-                    style={[
-                      styles.radioDot,
-                      { backgroundColor: theme.primary },
-                    ]}
-                  />
-                ) : null}
-              </View>
-            }
+            checked={mode === opt}
           />
         ))}
       </SettingsGroup>
@@ -89,7 +74,7 @@ export default function ThemeScreen() {
           {t("account.theme.preview").toUpperCase()}
         </Text>
         <Text
-          style={[typography.h2, { color: theme.text, marginTop: spacing.sm }]}
+          style={[typography.body, { color: theme.text, marginTop: spacing.sm }]}
         >
           {t("account.theme.previewSample")}
         </Text>
@@ -104,23 +89,10 @@ export default function ThemeScreen() {
 }
 
 const styles = StyleSheet.create({
-  radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  radioDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
   preview: {
     marginTop: spacing.md,
     padding: spacing.lg,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
   },
 });

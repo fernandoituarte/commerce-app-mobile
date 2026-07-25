@@ -81,12 +81,17 @@ export const shouldRetryResponseError = (error: AxiosError): boolean => {
   if (!config || error.response?.status !== 401 || config._retry) return false;
   if (isSkippedRoute(url) || isPublicRoute(url, config.method)) return false;
 
-  const code = error.response?.data?.code as string | undefined;
+  const respData = error.response?.data as Record<string, unknown> | undefined;
+  const code = respData?.code as string | undefined;
   // Hard-logout codes must never trigger a refresh
   if (isHardLogoutCode(code)) return false;
-  // Retry only for TOKEN_EXPIRED, or for codeless 401s (backward compat with
-  // older / edge backend responses that omit the code field)
-  return !code || code === AUTH_ERROR_CODES.TOKEN_EXPIRED;
+  // Retry only for an explicit TOKEN_EXPIRED. AuthSessionGuard always attaches
+  // a code to real auth 401s (see client-gateway/auth-session.guard.ts), so a
+  // codeless 401 means some other guard rejected the request (e.g.
+  // OrganizationGuard's bare UnauthorizedException) and must not be treated
+  // as an expired session — doing so would trigger a pointless refresh and,
+  // if the refresh token happened to be invalid, an unrelated logout.
+  return code === AUTH_ERROR_CODES.TOKEN_EXPIRED;
 };
 
 // ─── Token refresh ────────────────────────────────────────────────

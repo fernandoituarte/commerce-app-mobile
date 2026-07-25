@@ -1,6 +1,5 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import {
   ScreenContainer,
@@ -8,10 +7,8 @@ import {
   SettingsGroup,
   SettingsRow,
 } from "@/shared/components/ui";
-import { spacing, typography, useTheme } from "@/core/theme";
+import { radius, spacing, typography, useTheme } from "@/core/theme";
 import { SUPPORTED_LANGUAGES, LanguageCode, setLanguage } from "@/i18n/config";
-
-const ICON: React.ComponentProps<typeof Ionicons>["name"] = "globe-outline";
 
 export default function LanguageScreen() {
   const { t, i18n } = useTranslation();
@@ -37,35 +34,16 @@ export default function LanguageScreen() {
         {t("account.language.description")}
       </Text>
 
-      <SettingsGroup>
+      <SettingsGroup role="radiogroup">
         {options.map((code) => (
           <SettingsRow
             key={code}
-            icon={ICON}
+            badgeText={code.toUpperCase()}
             label={SUPPORTED_LANGUAGES[code]}
             subtitle={t(`account.language.subtitles.${code}`)}
             onPress={() => handleSelectLanguage(code)}
             chevron={false}
-            right={
-              <View
-                style={[
-                  styles.radio,
-                  {
-                    borderColor:
-                      currentLanguage === code ? theme.primary : theme.border,
-                  },
-                ]}
-              >
-                {currentLanguage === code ? (
-                  <View
-                    style={[
-                      styles.radioDot,
-                      { backgroundColor: theme.primary },
-                    ]}
-                  />
-                ) : null}
-              </View>
-            }
+            checked={currentLanguage === code}
           />
         ))}
       </SettingsGroup>
@@ -85,7 +63,7 @@ export default function LanguageScreen() {
           {t("account.language.preview").toUpperCase()}
         </Text>
         <Text
-          style={[typography.h2, { color: theme.text, marginTop: spacing.sm }]}
+          style={[typography.body, { color: theme.text, marginTop: spacing.sm }]}
         >
           {t("account.language.previewSample")}
         </Text>
@@ -103,23 +81,10 @@ export default function LanguageScreen() {
 }
 
 const styles = StyleSheet.create({
-  radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  radioDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
   preview: {
     marginTop: spacing.md,
     padding: spacing.lg,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
   },
 });

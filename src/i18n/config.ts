@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import i18n from "./index";
+import { logger } from "../core/config/logger";
 
 const LANGUAGE_KEY = "app_language";
 
@@ -15,11 +16,14 @@ export type LanguageCode = keyof typeof SUPPORTED_LANGUAGES;
 export const DEFAULT_LANGUAGE: LanguageCode = "en";
 
 /**
- * Persist and apply a new language.
+ * Apply a new language immediately; persist it in the background.
+ * Storage failures are logged, not surfaced — this is a preference toggle.
  */
-export async function setLanguage(code: LanguageCode): Promise<void> {
-  await AsyncStorage.setItem(LANGUAGE_KEY, code);
-  await i18n.changeLanguage(code);
+export function setLanguage(code: LanguageCode): void {
+  i18n.changeLanguage(code);
+  AsyncStorage.setItem(LANGUAGE_KEY, code).catch((err) => {
+    logger.error("I18N", `Failed to persist language "${code}"`, err);
+  });
 }
 
 /**
