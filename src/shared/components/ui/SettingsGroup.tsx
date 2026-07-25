@@ -5,10 +5,11 @@ import { radius, spacing, typography, useTheme } from "../../../core/theme";
 interface SettingsGroupProps {
   title?: string;
   footer?: string;
+  role?: "radiogroup";
   children: React.ReactNode;
 }
 
-export function SettingsGroup({ title, footer, children }: SettingsGroupProps) {
+export function SettingsGroup({ title, footer, role, children }: SettingsGroupProps) {
   const t = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
 
@@ -27,6 +28,7 @@ export function SettingsGroup({ title, footer, children }: SettingsGroupProps) {
       ) : null}
 
       <View
+        accessibilityRole={role}
         style={[
           styles.card,
           { backgroundColor: t.surfaceAlt, borderColor: t.border },

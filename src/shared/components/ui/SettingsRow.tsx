@@ -9,12 +9,14 @@ interface SettingsRowProps {
   icon?: IconName;
   iconColor?: string;
   iconBg?: string;
+  badgeText?: string;
   label: string;
   subtitle?: string;
   value?: string;
   onPress?: () => void;
   destructive?: boolean;
   chevron?: boolean;
+  checked?: boolean;
   right?: React.ReactNode;
 }
 
@@ -22,17 +24,20 @@ export function SettingsRow({
   icon,
   iconColor,
   iconBg,
+  badgeText,
   label,
   subtitle,
   value,
   onPress,
   destructive,
   chevron,
+  checked,
   right,
 }: SettingsRowProps) {
   const t = useTheme();
   const showChevron = chevron ?? !!onPress;
   const labelColor = destructive ? t.danger : t.text;
+  const isRadio = typeof checked === "boolean";
 
   const content = (
     <View style={styles.row}>
@@ -51,6 +56,14 @@ export function SettingsRow({
             size={18}
             color={iconColor ?? (destructive ? t.danger : t.primary)}
           />
+        </View>
+      ) : badgeText ? (
+        <View
+          style={[styles.iconWrap, { backgroundColor: iconBg ?? t.accentSoft }]}
+        >
+          <Text style={[typography.caption, { color: t.accentText }]}>
+            {badgeText}
+          </Text>
         </View>
       ) : null}
 
@@ -75,7 +88,20 @@ export function SettingsRow({
         </Text>
       ) : null}
 
-      {right}
+      {isRadio ? (
+        <View
+          style={[
+            styles.radio,
+            { borderColor: checked ? t.primary : t.border },
+          ]}
+        >
+          {checked ? (
+            <View style={[styles.radioDot, { backgroundColor: t.primary }]} />
+          ) : null}
+        </View>
+      ) : (
+        right
+      )}
 
       {showChevron ? (
         <Ionicons name="chevron-forward" size={18} color={t.textMuted} />
@@ -88,7 +114,8 @@ export function SettingsRow({
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole={isRadio ? "radio" : "button"}
+      accessibilityState={isRadio ? { checked } : undefined}
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.pressable,
@@ -119,4 +146,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   textCol: { flex: 1 },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radioDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
 });
